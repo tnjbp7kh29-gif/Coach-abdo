@@ -131,7 +131,7 @@ function openEx(k,src){const e=X(k),t=T();FROM=src||null;CLOSING?.cancel();CLOSI
   <div class="card soft"><h3>⬆️ ${esc(t.harder)}</h3>${esc(e.harder)}</div></div>`;
   const m=$("#modal");m.classList.add("open");m.scrollTop=0;
   if(still())return;
-  m.animate([{backgroundColor:"rgba(20,25,15,0)"},{backgroundColor:"rgba(20,25,15,.38)"}],{duration:260,easing:"ease-out"});
+  m.animate([{backgroundColor:"rgba(20,25,15,0)"},{backgroundColor:"rgba(20,25,15,.24)"}],{duration:260,easing:"ease-out"});
   $("#modalBody").animate([{opacity:0,transform:fromTile()},{opacity:1,offset:.3},{opacity:1,transform:"none"}],{duration:600,easing:SOFT});}
 // where the sheet grows from and shrinks back to: the tapped exercise
 function fromTile(){const b=rectOf($("#modalBody")),s=FROM?.isConnected?rectOf(FROM):null;
@@ -139,7 +139,7 @@ function fromTile(){const b=rectOf($("#modalBody")),s=FROM?.isConnected?rectOf(F
   return `translate(${s.left-b.left}px,${s.top-b.top}px) scale(${s.width/b.width})`;}
 function closeModal(){const m=$("#modal");if(!m.classList.contains("open")||CLOSING)return;
   if(still()){m.classList.remove("open");return;}
-  m.animate([{backgroundColor:"rgba(20,25,15,.38)"},{backgroundColor:"rgba(20,25,15,0)"}],{duration:300,easing:"ease-out",fill:"forwards"}).finished.then(x=>x.cancel(),()=>{});
+  m.animate([{backgroundColor:"rgba(20,25,15,.24)"},{backgroundColor:"rgba(20,25,15,0)"}],{duration:300,easing:"ease-out",fill:"forwards"}).finished.then(x=>x.cancel(),()=>{});
   const c=CLOSING=$("#modalBody").animate([{opacity:1,transform:"none"},{opacity:1,offset:.45},{opacity:0,transform:fromTile()}],{duration:300,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
   c.onfinish=()=>{m.classList.remove("open");c.cancel();if(CLOSING===c)CLOSING=null;};}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
@@ -148,8 +148,10 @@ document.addEventListener("touchstart",()=>{},{passive:true}); // lets iPhone Sa
 // ---------- tabs ----------
 const THUMB=`<i class="thumb" aria-hidden="true"></i>`;
 const TABK=["programs","library"];
-const ICON={programs:"📋",library:"📚",workout:"🏋️",progress:"📈",inbody:"⚖️",clients:"👥"};
-function nav(){const from=rectOf(thumb("#nav"));$("#nav").innerHTML=TABK.map(k=>`<button class="${k===TAB?"on":""}" onclick="go('${k}')">${k===TAB?THUMB:""}${ICON[k]} ${esc(T().tabs[k])}</button>`).join("");glide("#nav",from);
+const svg=p=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON={programs:svg('<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 2.8v4M16 2.8v4M8.3 13.4l2.6 2.6 4.8-5"/>'),
+ library:svg('<path d="M9 12h6M6 6.5v11M18 6.5v11M9 5v14M15 5v14M3 10v4M21 10v4"/>'),workout:"🏋️",progress:"📈",inbody:"⚖️",clients:"👥"};
+function nav(){const from=rectOf(thumb("#nav"));$("#nav").innerHTML=TABK.map(k=>`<button type="button" class="${k===TAB?"on":""}" ${k===TAB?'aria-current="page"':""} onclick="go('${k}')">${k===TAB?THUMB:""}${ICON[k]}<span>${esc(T().tabs[k])}</span></button>`).join("");glide("#nav",from);
   $("#clientSel").innerHTML=DB.clients.map(c=>`<option value="${esc(c.id)}" ${c.id===DB.current?"selected":""}>${esc(cname(c))}</option>`).join("");
   $("#privnote").textContent=T().where[WHERE];}
 function go(t){const step=TABK.indexOf(t)-TABK.indexOf(TAB);TAB=t;nav();window[t]();window.scrollTo(0,0);

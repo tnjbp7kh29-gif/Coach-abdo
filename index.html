@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Coach Abdo</title>
 <meta name="description" content="A bilingual English and Arabic home-workout app with a two-day lower and upper body program and an exercise library with animated GIFs of a woman training. A language button switches the whole app between English and Arabic.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -69,32 +69,40 @@ ul,ol{margin:4px 0 10px;padding-inline-start:22px;line-height:1.8}
 .privnote{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 30px}
 
 /* ---- glass look ---- */
-/* Real blur only on the header and the details sheet: blurring behind every tile would be slow with 20 moving GIFs. */
+/* Real blur only on the two floating bars and the details sheet: blurring behind every tile would be slow with 20 moving GIFs. */
+:root{--ink:#2c6a10;--edge:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 1px rgba(255,255,255,.55),0 0 0 .5px rgba(40,50,25,.16),0 8px 28px rgba(40,50,25,.18);--safe:env(safe-area-inset-bottom,0px)}
 *{-webkit-tap-highlight-color:transparent}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 8% 18%,#f8d3c0 0,transparent 100%),radial-gradient(70% 45% at 100% 55%,#d5dfbd 0,transparent 100%),radial-gradient(60% 35% at 15% 100%,#f6dccd 0,transparent 100%)}
-header{background:rgba(58,74,36,.8);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.14),0 8px 24px rgba(40,50,25,.16)}
-nav{gap:2px;padding:4px;border-radius:99px;background:rgba(255,255,255,.13);box-shadow:inset 0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.12)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 8% 18%,#f8cdb6 0,transparent 100%),radial-gradient(70% 45% at 100% 55%,#cbdaa8 0,transparent 100%),radial-gradient(60% 35% at 15% 100%,#f6d3c0 0,transparent 100%)}
+header,nav{color:var(--n);background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.24));-webkit-backdrop-filter:blur(5px) saturate(190%);backdrop-filter:blur(5px) saturate(190%);box-shadow:var(--edge);border-radius:99px}
+header{top:max(8px,env(safe-area-inset-top,0px));max-width:1068px;margin:10px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));padding:6px 20px;padding-inline-end:6px;justify-content:space-between;flex-wrap:nowrap}
+@media(min-width:1092px){header{margin-inline:auto}}
+header h1,nav button{text-shadow:0 0 6px rgba(255,255,255,.9),0 0 2px rgba(255,255,255,.8)}
+nav{position:fixed;z-index:10;bottom:max(14px,var(--safe));left:0;right:0;width:min(calc(100% - 32px),400px);margin:0 auto;padding:5px;gap:2px;flex-wrap:nowrap}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:5px 8px;font-size:13px;line-height:1.3;color:inherit;background:none}
+nav svg{filter:drop-shadow(0 0 3px rgba(255,255,255,.9))}
 nav button,.views button{position:relative;z-index:1;isolation:isolate;border-radius:99px;transition:color .25s}
-nav button{background:none}
-nav button.on{background:none}
-nav button.on,.views button[aria-pressed=true]{z-index:0}
-.thumb{position:absolute;inset:0;z-index:-1;border-radius:99px}
-nav .thumb{background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(0,0,0,.2)}
-.views{border-radius:99px;background:rgba(66,82,42,.1);box-shadow:inset 0 1px 2px rgba(40,50,25,.14),inset 0 0 0 1px rgba(255,255,255,.5)}
-.views button[aria-pressed=true]{background:none}
-.views .thumb{background:linear-gradient(180deg,#566a38,#3d4c26);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.15),0 3px 10px rgba(52,66,31,.3)}
-#langBtn{background:linear-gradient(180deg,#fbc3a6,#f2a07a);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 2px 8px rgba(0,0,0,.15)}
-main .card,.tile{background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 4px 16px rgba(60,70,40,.08)}
+nav button.on,.views button[aria-pressed=true]{z-index:0;color:var(--ink);background:none}
+.thumb{position:absolute;inset:0;z-index:-1;border-radius:99px;background:rgba(50,62,32,.17);box-shadow:inset 0 1px 3px rgba(40,50,25,.16),inset 0 -1px 0 rgba(255,255,255,.5)}
+.views{border-radius:99px;background:rgba(255,255,255,.4);box-shadow:var(--edge)}
+#langBtn{background:rgba(50,62,32,.13);color:var(--n);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(255,255,255,.4)}
+main{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+body{padding-bottom:calc(96px + var(--safe))}
+.privnote{margin-bottom:10px}
+.timer,.toast{bottom:calc(100px + var(--safe))}
+main .card,.tile{background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 1px 0 #fff,0 4px 16px rgba(60,70,40,.08)}
 .tile{border-radius:18px}.tile .fig{border-radius:12px}
-.modal{background:rgba(20,25,15,.38);overscroll-behavior:contain}
-#modalBody{transform-origin:0 0;border-radius:28px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.55),0 24px 60px rgba(20,25,15,.3)}
-#modalBody .card.soft{background:rgba(66,82,42,.09)}
-#modalBody button.btn.light{border-radius:99px;background:rgba(66,82,42,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.modal{background:rgba(20,25,15,.24);overscroll-behavior:contain;padding-bottom:calc(24px + var(--safe))}
+#modalBody{transform-origin:0 0;border-radius:30px;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);box-shadow:var(--edge),0 24px 60px rgba(20,25,15,.28)}
+#modalBody .muted{color:#4a5040}
+#modalBody .fig{border-radius:20px}
+#modalBody .card.soft{background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+#modalBody .tag{background:rgba(66,82,42,.13)}
+#modalBody button.btn.light{border-radius:99px;background:rgba(50,62,32,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(255,255,255,.4)}
 .tile,.card.ex,.lib,#langBtn,button.btn{transition:scale .45s cubic-bezier(.3,1.6,.5,1)}
 .tile:active,.card.ex:active,.lib:active{scale:.965;transition-duration:.12s}
 #langBtn:active,button.btn:active{scale:.94;transition-duration:.12s}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header{background:var(--g)}#modalBody{background:#fff}}
-@media(prefers-reduced-transparency:reduce){header{background:var(--g);-webkit-backdrop-filter:none;backdrop-filter:none}#modalBody,main .card,.tile{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header,nav{background:rgba(255,255,255,.94)}#modalBody{background:#fff}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){header,nav,#modalBody,main .card,.tile{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.tile,.card.ex,.lib,#langBtn,button.btn,nav button,.views button{transition:none}.tile:active,.card.ex:active,.lib:active,#langBtn:active,button.btn:active{scale:none}}
 </style>
 </head>
@@ -103,13 +111,13 @@ main .card,.tile{background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba
   <h1>💪 Coach Abdo</h1>
   <label hidden><span id="clientLbl">Client</span>: <select id="clientSel"></select></label>
   <button id="langBtn" type="button">العربية</button>
-  <nav id="nav"></nav>
 </header>
 <main id="main"></main>
+<nav id="nav"></nav>
 <p class="privnote" id="privnote"></p>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="card" id="modalBody"></div></div>
 <div class="timer" id="timer"><span>⏱️</span><span id="timerTxt">60</span><button class="btn light" onclick="stopTimer()">✕</button></div>
-<script src="exercises.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="exercises.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
