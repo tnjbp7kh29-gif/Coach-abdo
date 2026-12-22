@@ -78,12 +78,34 @@ function ask(msg){return new Promise(r=>{const w=document.createElement("div");w
 const client=()=>DB.clients.find(c=>c.id===DB.current)||DB.clients[0];
 const cname=c=>c.name||T().me;
 
-function setLang(l){LANG=l;DB.lang=l;try{localStorage.setItem(LKEY,l)}catch(e){}save();applyLang();go(TAB);}
+function setLang(l){LANG=l;DB.lang=l;try{localStorage.setItem(LKEY,l)}catch(e){}save();applyLang();go(TAB);reveal(0);}
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
   $("#clientLbl").textContent=T().client;$("#langBtn").textContent=T().lang;}
 
 // ---------- GIF ----------
 const fig=(k,cls="")=>`<img class="fig ${cls}" src="${esc(LIB.ex[k]?.gif||"")}" alt="${esc(exName(k))}" loading="lazy">`;
+
+// ---------- motion (glass-style springs; off when the device asks for reduced motion) ----------
+const still=()=>!document.body.animate||matchMedia("(prefers-reduced-motion: reduce)").matches;
+const spring=z=>{ // damped spring as a linear() curve, with a plain curve for older browsers
+  if(!window.CSS?.supports?.("transition-timing-function","linear(0,1)"))return z<.8?"cubic-bezier(.3,1.35,.5,1)":"cubic-bezier(.2,.9,.3,1)";
+  const w=11,d=w*Math.sqrt(1-z*z),p=[];
+  for(let i=0;i<=40;i++){const t=i/40;p.push(i===40?1:+(1-Math.exp(-z*w*t)*(Math.cos(d*t)+z*w/d*Math.sin(d*t))).toFixed(4));}
+  return `linear(${p.join(",")})`;};
+const SPRING=spring(.68),SOFT=spring(.88); // SOFT barely overshoots: for the large sheet
+const onScreen=r=>r.bottom>0&&r.top<innerHeight;
+const thumb=sel=>document.querySelector(sel+" .thumb");
+const rectOf=el=>el?el.getBoundingClientRect():null;
+// slide the glass highlight from the old button to the new one, stretching on the way
+function glide(sel,from){const th=thumb(sel);if(!th||!from||still())return;const to=rectOf(th);
+  if(Math.abs(from.left-to.left)<1&&Math.abs(from.top-to.top)<1)return;
+  th.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`,width:from.width+"px"},{transform:"none",width:to.width+"px"}],{duration:620,easing:SPRING});
+  th.animate([{scale:"1 1"},{scale:"1.1 1.16",offset:.3},{scale:"1 1"}],{duration:480,easing:"ease-out"});}
+// bring in what is on screen, one item after another (dir: 1 from the right, -1 from the left, 0 from below)
+function reveal(dir,skip){if(still())return;let i=0;
+  document.querySelectorAll("#main>h2,#main>.card,#main .tile,#main .grid>.card").forEach(el=>{
+    if(skip?.(el)||!onScreen(rectOf(el)))return;
+    el.animate([{opacity:0,transform:`translate(${dir*48}px,${dir?0:18}px) scale(.94)`},{opacity:1,transform:"none"}],{duration:560,delay:Math.min(i++*22,220),easing:SPRING,fill:"backwards"});});}
 
 // ---------- rest timer ----------
 let tmr=null;
@@ -94,7 +116,8 @@ function beep(){try{const c=new AudioContext();[0,.35,.7].forEach(d=>{const o=c.
 
 // ---------- exercise details ----------
 function list(arr,tag="ul"){return `<${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}>`;}
-function openEx(k){const e=X(k),t=T();
+let FROM=null,CLOSING=null;
+function openEx(k,src){const e=X(k),t=T();FROM=src||null;CLOSING?.cancel();CLOSING=null;
   $("#modalBody").innerHTML=`
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(e.name)}</h2>
   <button class="btn light" onclick="closeModal()">${esc(t.close)} ✕</button></div>
@@ -106,16 +129,31 @@ function openEx(k){const e=X(k),t=T();
   <div class="cols"><div><h3>✅ ${esc(t.tips)}</h3>${list(e.tips)}</div><div><h3>❌ ${esc(t.mistakes)}</h3>${list(e.mistakes)}</div></div>
   <div class="cols"><div class="card soft"><h3>⬇️ ${esc(t.easier)}</h3>${esc(e.easier)}</div>
   <div class="card soft"><h3>⬆️ ${esc(t.harder)}</h3>${esc(e.harder)}</div></div>`;
-  $("#modal").classList.add("open");}
-function closeModal(){$("#modal").classList.remove("open");}
+  const m=$("#modal");m.classList.add("open");m.scrollTop=0;
+  if(still())return;
+  m.animate([{backgroundColor:"rgba(20,25,15,0)"},{backgroundColor:"rgba(20,25,15,.38)"}],{duration:260,easing:"ease-out"});
+  $("#modalBody").animate([{opacity:0,transform:fromTile()},{opacity:1,offset:.3},{opacity:1,transform:"none"}],{duration:600,easing:SOFT});}
+// where the sheet grows from and shrinks back to: the tapped exercise
+function fromTile(){const b=rectOf($("#modalBody")),s=FROM?.isConnected?rectOf(FROM):null;
+  if(!s||!onScreen(s))return "translateY(60px) scale(.92)";
+  return `translate(${s.left-b.left}px,${s.top-b.top}px) scale(${s.width/b.width})`;}
+function closeModal(){const m=$("#modal");if(!m.classList.contains("open")||CLOSING)return;
+  if(still()){m.classList.remove("open");return;}
+  m.animate([{backgroundColor:"rgba(20,25,15,.38)"},{backgroundColor:"rgba(20,25,15,0)"}],{duration:300,easing:"ease-out",fill:"forwards"}).finished.then(x=>x.cancel(),()=>{});
+  const c=CLOSING=$("#modalBody").animate([{opacity:1,transform:"none"},{opacity:1,offset:.45},{opacity:0,transform:fromTile()}],{duration:300,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+  c.onfinish=()=>{m.classList.remove("open");c.cancel();if(CLOSING===c)CLOSING=null;};}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+document.addEventListener("touchstart",()=>{},{passive:true}); // lets iPhone Safari show the pressed state
 
 // ---------- tabs ----------
+const THUMB=`<i class="thumb" aria-hidden="true"></i>`;
 const TABK=["programs","library"];
 const ICON={programs:"📋",library:"📚",workout:"🏋️",progress:"📈",inbody:"⚖️",clients:"👥"};
-function nav(){$("#nav").innerHTML=TABK.map(k=>`<button class="${k===TAB?"on":""}" onclick="go('${k}')">${ICON[k]} ${esc(T().tabs[k])}</button>`).join("");
+function nav(){const from=rectOf(thumb("#nav"));$("#nav").innerHTML=TABK.map(k=>`<button class="${k===TAB?"on":""}" onclick="go('${k}')">${k===TAB?THUMB:""}${ICON[k]} ${esc(T().tabs[k])}</button>`).join("");glide("#nav",from);
   $("#clientSel").innerHTML=DB.clients.map(c=>`<option value="${esc(c.id)}" ${c.id===DB.current?"selected":""}>${esc(cname(c))}</option>`).join("");
   $("#privnote").textContent=T().where[WHERE];}
-function go(t){TAB=t;nav();window[t]();window.scrollTo(0,0);}
+function go(t){const step=TABK.indexOf(t)-TABK.indexOf(TAB);TAB=t;nav();window[t]();window.scrollTo(0,0);
+  if(step)reveal(Math.sign(step)*(LANG==="ar"?-1:1));}
 
 const P=()=>LIB.prog.find(p=>p.id===CUR.prog)||LIB.prog[0];
 const D=()=>{const p=P();return p.days.find(d=>d.id===CUR.day)||p.days[0];};
@@ -125,20 +163,30 @@ function progOptions(){const p=P(),d=D();CUR.prog=p.id;CUR.day=d.id;
 const reps=it=>LANG==="ar"?it[2]:it[3];
 
 function tile(it,i){const k=it[0],e=X(k);
-  return `<button type="button" class="tile" onclick="openEx('${k}')"><span class="tnum">${i+1}</span>${e.safety?`<span class="twarn" title="${esc(e.safety)}">⚠️</span>`:""}
+  return `<button type="button" class="tile" data-k="${k}" onclick="openEx('${k}',this)"><span class="tnum">${i+1}</span>${e.safety?`<span class="twarn" title="${esc(e.safety)}">⚠️</span>`:""}
    ${fig(k)}<b>${esc(e.name)}</b><span class="tsets">${esc(`${it[1]} × ${reps(it)}`).replace(/^\d+ × \d+/,"<bdi dir=\"ltr\">$&</bdi>")}</span></button>`;}
 function longCard(it,i){const k=it[0],e=X(k),t=T();
-  return `<div class="card ex" onclick="openEx('${k}')"><div class="num">${i+1}</div>${fig(k)}
+  return `<div class="card ex" data-k="${k}" onclick="openEx('${k}',this)"><div class="num">${i+1}</div>${fig(k)}
      <div style="flex:1"><h3>${esc(e.name)}</h3><div class="sets">${it[1]} ${esc(t.sets)} × ${esc(reps(it))}</div>
      <div class="muted">${esc(e.steps[1])}</div>${e.safety?`<div class="warn">⚠️ ${esc(e.safety)}</div>`:""}
      <div class="muted" style="margin-top:6px">${esc(t.tapMore)} ${LANG==="ar"?"←":"→"}</div></div></div>`;}
 // home page view: "tiles" (default) or "list", remembered on this device
 const VKEY="coach-abdo-view";
 let VIEW="tiles";try{if(localStorage.getItem(VKEY)==="list")VIEW="list"}catch(e){}
-function setView(v){VIEW=v;try{localStorage.setItem(VKEY,v)}catch(e){}programs();$(`#view-${v}`).focus({preventScroll:true});}
+function setView(v){if(v===VIEW)return;
+  const from=rectOf(thumb(".views")),old={};
+  document.querySelectorAll("#main [data-k]").forEach(el=>{const r=rectOf(el.querySelector(".fig"));if(onScreen(r))old[el.dataset.k]=r;});
+  VIEW=v;try{localStorage.setItem(VKEY,v)}catch(e){}programs();$(`#view-${v}`).focus({preventScroll:true});
+  glide(".views",from);if(still())return;
+  // pictures that stay on screen fly from their old place and size to the new one
+  const moved=new Set();
+  document.querySelectorAll("#main [data-k]").forEach(el=>{const o=old[el.dataset.k],f=el.querySelector(".fig"),n=rectOf(f);if(!o||!onScreen(n))return;moved.add(el);
+    el.animate([{opacity:.3},{opacity:1}],{duration:320,easing:"ease-out"});
+    f.animate([{transformOrigin:"0 0",transform:`translate(${o.left-n.left}px,${o.top-n.top}px) scale(${o.width/n.width})`},{transformOrigin:"0 0",transform:"none"}],{duration:640,easing:SPRING});});
+  reveal(0,el=>moved.has(el)||!el.dataset.k);}
 function viewSwitch(){const t=T();
   return `<div class="views" role="group" aria-label="${esc(t.vLabel)}">${[["tiles","▦",t.vTiles],["list","☰",t.vList]].map(([v,ic,n])=>
-    `<button type="button" id="view-${v}" aria-pressed="${VIEW===v}" onclick="setView('${v}')"><span aria-hidden="true">${ic}</span> ${esc(n)}</button>`).join("")}</div>`;}
+    `<button type="button" id="view-${v}" aria-pressed="${VIEW===v}" onclick="setView('${v}')">${VIEW===v?THUMB:""}<span aria-hidden="true">${ic}</span> ${esc(n)}</button>`).join("")}</div>`;}
 function programs(){const t=T(),p=P();
   let h=`<div class="card"><h2>${esc(p[LANG].name)}</h2><p class="muted" style="margin:0">${esc(p[LANG].info)}<br>${esc(t.tapTile)}</p>${viewSwitch()}</div>`;
   p.days.forEach(d=>{h+=`<h2>${esc(d[LANG])}</h2>${VIEW==="list"?d.items.map(longCard).join(""):`<div class="tiles">${d.items.map(tile).join("")}</div>`}`;});
@@ -151,7 +199,7 @@ function library(){const t=T(),groups=[...new Set(Object.keys(LIB.ex).map(k=>X(k
 function libList(){const q=($("#q").value||"").toLowerCase(),g=$("#grp").value;
   $("#lib").innerHTML=Object.keys(LIB.ex).filter(k=>{const a=LIB.ex[k].ar,e=LIB.ex[k].en,x=X(k);
      return (!g||x.group===g)&&(!q||(a.name+e.name+a.muscles.join()+e.muscles.join()).toLowerCase().includes(q));})
-   .map(k=>{const x=X(k);return `<div class="card lib" onclick="openEx('${k}')">${fig(k)}<h3>${esc(x.name)}</h3><span class="tag">${esc(x.group)}</span></div>`;}).join("");}
+   .map(k=>{const x=X(k);return `<div class="card lib" data-k="${k}" onclick="openEx('${k}',this)">${fig(k)}<h3>${esc(x.name)}</h3><span class="tag">${esc(x.group)}</span></div>`;}).join("");}
 
 // ---------- workout logging ----------
 function workout(){const t=T(),opts=progOptions(),d=D();
@@ -161,7 +209,7 @@ function workout(){const t=T(),opts=progOptions(),d=D();
   const last=lastSession(CUR.prog,CUR.day);
   d.items.forEach((it,i)=>{const k=it[0],sets=it[1],e=X(k),prev=last?.ex?.[k]||[];
     h+=`<div class="card"><div class="ex" style="cursor:default"><div class="num">${i+1}</div>${fig(k,"sm")}<div style="flex:1">
-     <h3 style="cursor:pointer" onclick="openEx('${k}')">${esc(e.name)} ℹ️</h3><div class="sets">${sets} × ${esc(reps(it))}</div>
+     <h3 style="cursor:pointer" data-k="${k}" onclick="openEx('${k}',this)">${esc(e.name)} ℹ️</h3><div class="sets">${sets} × ${esc(reps(it))}</div>
      ${prev.length?`<div class="muted">${esc(t.lastTime)}: ${prev.map(s=>`${s.kg||0}${t.kg}×${s.reps||0}`).join(" , ")}</div>`:""}</div></div>
      <table><tr><th>${esc(t.set)}</th><th>${esc(t.weight)}</th><th>${esc(t.reps)}</th><th>${esc(t.done)}</th></tr>
      ${Array.from({length:sets},(_,s)=>`<tr><td>${s+1}</td><td><input class="small" data-k="${k}" data-s="${s}" data-f="kg" type="number" step="0.5" value="${prev[s]?.kg??3}"></td>

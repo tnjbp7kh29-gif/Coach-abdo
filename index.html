@@ -67,6 +67,35 @@ ul,ol{margin:4px 0 10px;padding-inline-start:22px;line-height:1.8}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--n);color:#fff;padding:12px 18px;border-radius:12px;z-index:99;font-weight:700}
 .dlg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:98}.dlgb{background:#fff;color:var(--n);padding:20px;border-radius:16px;max-width:340px;width:90%}.dlgb .row{gap:8px;display:flex}
 .privnote{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 30px}
+
+/* ---- glass look ---- */
+/* Real blur only on the header and the details sheet: blurring behind every tile would be slow with 20 moving GIFs. */
+*{-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 40% at 8% 18%,#f8d3c0 0,transparent 100%),radial-gradient(70% 45% at 100% 55%,#d5dfbd 0,transparent 100%),radial-gradient(60% 35% at 15% 100%,#f6dccd 0,transparent 100%)}
+header{background:rgba(58,74,36,.8);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.14),0 8px 24px rgba(40,50,25,.16)}
+nav{gap:2px;padding:4px;border-radius:99px;background:rgba(255,255,255,.13);box-shadow:inset 0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.12)}
+nav button,.views button{position:relative;z-index:1;isolation:isolate;border-radius:99px;transition:color .25s}
+nav button{background:none}
+nav button.on{background:none}
+nav button.on,.views button[aria-pressed=true]{z-index:0}
+.thumb{position:absolute;inset:0;z-index:-1;border-radius:99px}
+nav .thumb{background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(0,0,0,.2)}
+.views{border-radius:99px;background:rgba(66,82,42,.1);box-shadow:inset 0 1px 2px rgba(40,50,25,.14),inset 0 0 0 1px rgba(255,255,255,.5)}
+.views button[aria-pressed=true]{background:none}
+.views .thumb{background:linear-gradient(180deg,#566a38,#3d4c26);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.15),0 3px 10px rgba(52,66,31,.3)}
+#langBtn{background:linear-gradient(180deg,#fbc3a6,#f2a07a);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 2px 8px rgba(0,0,0,.15)}
+main .card,.tile{background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 4px 16px rgba(60,70,40,.08)}
+.tile{border-radius:18px}.tile .fig{border-radius:12px}
+.modal{background:rgba(20,25,15,.38);overscroll-behavior:contain}
+#modalBody{transform-origin:0 0;border-radius:28px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.55),0 24px 60px rgba(20,25,15,.3)}
+#modalBody .card.soft{background:rgba(66,82,42,.09)}
+#modalBody button.btn.light{border-radius:99px;background:rgba(66,82,42,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.tile,.card.ex,.lib,#langBtn,button.btn{transition:scale .45s cubic-bezier(.3,1.6,.5,1)}
+.tile:active,.card.ex:active,.lib:active{scale:.965;transition-duration:.12s}
+#langBtn:active,button.btn:active{scale:.94;transition-duration:.12s}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header{background:var(--g)}#modalBody{background:#fff}}
+@media(prefers-reduced-transparency:reduce){header{background:var(--g);-webkit-backdrop-filter:none;backdrop-filter:none}#modalBody,main .card,.tile{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.tile,.card.ex,.lib,#langBtn,button.btn,nav button,.views button{transition:none}.tile:active,.card.ex:active,.lib:active,#langBtn:active,button.btn:active{scale:none}}
 </style>
 </head>
 <body>
@@ -80,7 +109,7 @@ ul,ol{margin:4px 0 10px;padding-inline-start:22px;line-height:1.8}
 <p class="privnote" id="privnote"></p>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="card" id="modalBody"></div></div>
 <div class="timer" id="timer"><span>⏱️</span><span id="timerTxt">60</span><button class="btn light" onclick="stopTimer()">✕</button></div>
-<script src="exercises.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="exercises.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
