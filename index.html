@@ -47,6 +47,10 @@ th{color:var(--muted);font-size:14px}
 .modal.open{display:flex}.modal>.card{max-width:860px;width:100%}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:700px){.cols,.mgrid{grid-template-columns:minmax(0,1fr)}.ex{flex-wrap:wrap}.fig,.fig.sm{width:100%;height:240px}header h1{font-size:20px}}
+.views{display:flex;gap:4px;margin-top:12px;background:var(--soft);border-radius:12px;padding:4px}
+.views button{flex:1;font:inherit;font-weight:700;color:var(--gd);background:none;border:0;border-radius:9px;min-height:44px;cursor:pointer}
+.views button[aria-pressed=true]{background:var(--g);color:#fff}
+@media(min-width:701px){.views{width:280px}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:inherit;text-align:center;background:var(--card);border:0;border-radius:14px;padding:8px 6px 10px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .tile:hover{outline:2px solid var(--g)}
@@ -76,7 +80,7 @@ ul,ol{margin:4px 0 10px;padding-inline-start:22px;line-height:1.8}
 <p class="privnote" id="privnote"></p>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="card" id="modalBody"></div></div>
 <div class="timer" id="timer"><span>⏱️</span><span id="timerTxt">60</span><button class="btn light" onclick="stopTimer()">✕</button></div>
-<script src="exercises.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="exercises.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

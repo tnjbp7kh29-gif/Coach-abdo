@@ -1,5 +1,5 @@
 const UI={
-ar:{app:"Coach Abdo",tapTile:"اضغطي على أي تمرين لرؤية الشرح الكامل.",client:"العميلة",tabs:{programs:"برنامج اليوم",library:"جميع التمارين",workout:"الحصة",progress:"التقدم",inbody:"InBody",clients:"العملاء"},
+ar:{app:"Coach Abdo",vTiles:"خانات",vList:"قائمة",vLabel:"طريقة العرض",tapTile:"اضغطي على أي تمرين لرؤية الشرح الكامل.",client:"العميلة",tabs:{programs:"برنامج اليوم",library:"جميع التمارين",workout:"الحصة",progress:"التقدم",inbody:"InBody",clients:"العملاء"},
  lang:"English",start:"ابدئي الحصة",sets:"مجموعات",tapMore:"اضغطي للتفاصيل الكاملة",rules:"قواعد عامة",search:"ابحثي عن تمرين...",allGroups:"كل العضلات",
  close:"إغلاق",muscles:"العضلات",equipment:"المعدات",tempo:"الإيقاع",breathing:"التنفس",how:"طريقة التنفيذ",tips:"نصائح",mistakes:"أخطاء شائعة",easier:"نسخة أسهل",harder:"نسخة أصعب",
  logTitle:"تسجيل الحصة",date:"التاريخ",rest:"راحة",sec:"ث",lastTime:"آخر مرة",kg:"كغ",set:"المجموعة",weight:"الوزن (كغ)",reps:"العدات / الثواني",done:"تمت",
@@ -13,7 +13,7 @@ ar:{app:"Coach Abdo",tapTile:"اضغطي على أي تمرين لرؤية ال�
  deficit:"عجز معتدل فقط (حوالي 300–400 سعرة)، بدون أكل قليل بشكل حاد.",newClient:"عميل جديد",add:"إضافة",delClientQ:"حذف {n} وكل بياناتها؟",
  yes:"نعم",cancel:"إلغاء",me:"أنا",saveFail:"تعذّر الحفظ في الحساب، البيانات محفوظة على هذا الجهاز",
  where:{local:"بياناتك محفوظة على هذا الجهاز.",account:"بياناتك محفوظة في حسابك وتتزامن بين أجهزتك.",mac:"بياناتك محفوظة على الماك."}},
-en:{app:"Coach Abdo",tapTile:"Tap any exercise for full details.",client:"Client",tabs:{programs:"Today's program",library:"All exercises",workout:"Workout",progress:"Progress",inbody:"InBody",clients:"Clients"},
+en:{app:"Coach Abdo",vTiles:"Tiles",vList:"List",vLabel:"View",tapTile:"Tap any exercise for full details.",client:"Client",tabs:{programs:"Today's program",library:"All exercises",workout:"Workout",progress:"Progress",inbody:"InBody",clients:"Clients"},
  lang:"العربية",start:"Start workout",sets:"sets",tapMore:"Tap for full details",rules:"General rules",search:"Search exercises...",allGroups:"All muscles",
  close:"Close",muscles:"Muscles",equipment:"Equipment",tempo:"Tempo",breathing:"Breathing",how:"How to do it",tips:"Tips",mistakes:"Common mistakes",easier:"Easier version",harder:"Harder version",
  logTitle:"Log workout",date:"Date",rest:"Rest",sec:"s",lastTime:"Last time",kg:"kg",set:"Set",weight:"Weight (kg)",reps:"Reps / seconds",done:"Done",
@@ -127,9 +127,21 @@ const reps=it=>LANG==="ar"?it[2]:it[3];
 function tile(it,i){const k=it[0],e=X(k);
   return `<button type="button" class="tile" onclick="openEx('${k}')"><span class="tnum">${i+1}</span>${e.safety?`<span class="twarn" title="${esc(e.safety)}">⚠️</span>`:""}
    ${fig(k)}<b>${esc(e.name)}</b><span class="tsets">${esc(`${it[1]} × ${reps(it)}`).replace(/^\d+ × \d+/,"<bdi dir=\"ltr\">$&</bdi>")}</span></button>`;}
+function longCard(it,i){const k=it[0],e=X(k),t=T();
+  return `<div class="card ex" onclick="openEx('${k}')"><div class="num">${i+1}</div>${fig(k)}
+     <div style="flex:1"><h3>${esc(e.name)}</h3><div class="sets">${it[1]} ${esc(t.sets)} × ${esc(reps(it))}</div>
+     <div class="muted">${esc(e.steps[1])}</div>${e.safety?`<div class="warn">⚠️ ${esc(e.safety)}</div>`:""}
+     <div class="muted" style="margin-top:6px">${esc(t.tapMore)} ${LANG==="ar"?"←":"→"}</div></div></div>`;}
+// home page view: "tiles" (default) or "list", remembered on this device
+const VKEY="coach-abdo-view";
+let VIEW="tiles";try{if(localStorage.getItem(VKEY)==="list")VIEW="list"}catch(e){}
+function setView(v){VIEW=v;try{localStorage.setItem(VKEY,v)}catch(e){}programs();$(`#view-${v}`).focus({preventScroll:true});}
+function viewSwitch(){const t=T();
+  return `<div class="views" role="group" aria-label="${esc(t.vLabel)}">${[["tiles","▦",t.vTiles],["list","☰",t.vList]].map(([v,ic,n])=>
+    `<button type="button" id="view-${v}" aria-pressed="${VIEW===v}" onclick="setView('${v}')"><span aria-hidden="true">${ic}</span> ${esc(n)}</button>`).join("")}</div>`;}
 function programs(){const t=T(),p=P();
-  let h=`<div class="card"><h2>${esc(p[LANG].name)}</h2><p class="muted" style="margin:0">${esc(p[LANG].info)}<br>${esc(t.tapTile)}</p></div>`;
-  p.days.forEach(d=>{h+=`<h2>${esc(d[LANG])}</h2><div class="tiles">${d.items.map(tile).join("")}</div>`;});
+  let h=`<div class="card"><h2>${esc(p[LANG].name)}</h2><p class="muted" style="margin:0">${esc(p[LANG].info)}<br>${esc(t.tapTile)}</p>${viewSwitch()}</div>`;
+  p.days.forEach(d=>{h+=`<h2>${esc(d[LANG])}</h2>${VIEW==="list"?d.items.map(longCard).join(""):`<div class="tiles">${d.items.map(tile).join("")}</div>`}`;});
   h+=`<h2>${esc(t.rules)}</h2><div class="grid">${LIB.rules.map(r=>`<div class="card"><h3>${esc(r[LANG][0])}</h3><div class="muted">${esc(r[LANG][1])}</div></div>`).join("")}</div>`;
   $("#main").innerHTML=h;}
 
