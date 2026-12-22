@@ -78,9 +78,15 @@ function ask(msg){return new Promise(r=>{const w=document.createElement("div");w
 const client=()=>DB.clients.find(c=>c.id===DB.current)||DB.clients[0];
 const cname=c=>c.name||T().me;
 
-function setLang(l){LANG=l;DB.lang=l;try{localStorage.setItem(LKEY,l)}catch(e){}save();applyLang();go(TAB);reveal(0);}
+function setLang(l){if(l===LANG)return;LANG=l;DB.lang=l;try{localStorage.setItem(LKEY,l)}catch(e){}save();applyLang();go(TAB);reveal(0);}
+// two-part language switch, same look as the tiles / list switch
+function langSwitch(){const box=$("#langSw"),b0=rectOf(box),from=rectOf(thumb("#langSw"));
+  box.innerHTML=[["ar","العربية"],["en","English"]].map(([l,n])=>
+    `<button type="button" id="lang-${l}" lang="${l}" aria-pressed="${LANG===l}" onclick="setLang('${l}')">${LANG===l?THUMB:""}${n}</button>`).join("");
+  const b1=rectOf(box); // the bar mirrors with the language, so slide relative to the switch itself
+  if(from)glide("#langSw",{left:from.left-b0.left+b1.left,top:from.top-b0.top+b1.top,width:from.width});}
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
-  $("#clientLbl").textContent=T().client;$("#langBtn").textContent=T().lang;}
+  $("#clientLbl").textContent=T().client;langSwitch();}
 
 // ---------- GIF ----------
 const fig=(k,cls="")=>`<img class="fig ${cls}" src="${esc(LIB.ex[k]?.gif||"")}" alt="${esc(exName(k))}" loading="lazy" onload="matte(this)">`;
@@ -183,10 +189,10 @@ function longCard(it,i){const k=it[0],e=X(k),t=T();
 const VKEY="coach-abdo-view";
 let VIEW="tiles";try{if(localStorage.getItem(VKEY)==="list")VIEW="list"}catch(e){}
 function setView(v){if(v===VIEW)return;
-  const from=rectOf(thumb(".views")),old={};
+  const from=rectOf(thumb("#main .views")),old={};
   document.querySelectorAll("#main [data-k]").forEach(el=>{const r=rectOf(el.querySelector(".fig"));if(onScreen(r))old[el.dataset.k]=r;});
   VIEW=v;try{localStorage.setItem(VKEY,v)}catch(e){}programs();$(`#view-${v}`).focus({preventScroll:true});
-  glide(".views",from);if(still())return;
+  glide("#main .views",from);if(still())return;
   // pictures that stay on screen fly from their old place and size to the new one
   const moved=new Set();
   document.querySelectorAll("#main [data-k]").forEach(el=>{const o=old[el.dataset.k],f=el.querySelector(".fig"),n=rectOf(f);if(!o||!onScreen(n))return;moved.add(el);
@@ -296,6 +302,6 @@ async function addClient(){const n=$("#n_name").value.trim();if(!n)return;const 
 async function delClient(){if(!await ask(T().delClientQ.replace("{n}",cname(client()))))return;DB.clients=DB.clients.filter(c=>c.id!==DB.current);DB.current=DB.clients[0].id;await save();go("clients");}
 
 $("#clientSel").onchange=e=>{DB.current=e.target.value;save();go(TAB);};
-$("#langBtn").onclick=()=>setLang(LANG==="ar"?"en":"ar");
+
 addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
 load().then(()=>{applyLang();const h=location.hash.slice(1);go(TABK.includes(h)?h:"programs");});
