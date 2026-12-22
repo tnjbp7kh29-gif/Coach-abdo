@@ -7,6 +7,8 @@ A free English / Arabic home-workout web app: a two-day program (Lower body, Upp
 - `app.js`: how the app works (no need to edit)
 - `exercises.js`: **the exercises and the program**. Edit this file to add or change exercises.
 - `*.gif`: one animation per exercise
+- `sw.js`: keeps an offline copy; it finds the files by itself (no need to edit)
+- `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`: name and icon when added to a phone's home screen
 
 ## Add an exercise
 1. Upload the GIF to this repository (for example `plank.gif`).

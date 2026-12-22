@@ -305,3 +305,19 @@ $("#clientSel").onchange=e=>{DB.current=e.target.value;save();go(TAB);};
 
 addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
 load().then(()=>{applyLang();const h=location.hash.slice(1);go(TABK.includes(h)?h:"programs");});
+
+// ---------- installed app: offline copy and updates ----------
+if("serviceWorker" in navigator&&!SERVER&&!window.claude?.use){
+  addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
+    navigator.serviceWorker.ready.then(r=>r.active.postMessage("sync"));});
+  // iPhone keeps the app in memory, so on coming back look for a new version and load it
+  const files=["./",...[...document.querySelectorAll("script[src]")].map(s=>s.src)];
+  const read=()=>Promise.all(files.map(f=>fetch(f,{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject()))).then(t=>t.join("")).catch(()=>null);
+  let seen=read();
+  document.addEventListener("visibilitychange",async()=>{
+    if(document.visibilityState!=="visible")return;
+    const old=await seen,now=await read();
+    if(!old){seen=Promise.resolve(now);return;}
+    if(now&&now!==old&&!$("#modal").classList.contains("open"))location.reload();});
+}
