@@ -86,7 +86,10 @@ function applyLang(){document.documentElement.lang=LANG;document.documentElement
 const fig=(k,cls="")=>`<img class="fig ${cls}" src="${esc(LIB.ex[k]?.gif||"")}" alt="${esc(exName(k))}" loading="lazy" onload="matte(this)">`;
 // fill the space around a picture with the picture's own background colour
 function matte(img){try{const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");
-  x.drawImage(img,2,2,1,1,0,0,1,1);const p=x.getImageData(0,0,1,1).data;if(p[3]===255)img.style.background=`rgb(${p[0]},${p[1]},${p[2]})`;}catch(e){}}
+  x.drawImage(img,2,2,1,1,0,0,1,1);const p=x.getImageData(0,0,1,1).data;if(p[3]!==255)return;
+  img.style.background=`rgb(${p[0]},${p[1]},${p[2]})`;
+  // nearly white: lift it to white, so the picture melts into the panel
+  const low=Math.min(p[0],p[1],p[2]);if(low>=235&&low<255)img.style.filter=`brightness(${(255/low).toFixed(3)})`;}catch(e){}}
 
 // ---------- motion (glass-style springs; off when the device asks for reduced motion) ----------
 const still=()=>!document.body.animate||matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -107,7 +110,7 @@ function glide(sel,from){const th=thumb(sel);if(!th||!from||still())return;const
 // bring in what is on screen, one item after another (dir: 1 from the right, -1 from the left, 0 from below)
 function reveal(dir,skip){if(still())return;let i=0;
   if(!skip)document.querySelectorAll("#main .panel").forEach(el=>onScreen(rectOf(el))&&el.animate([{opacity:0},{opacity:1}],{duration:320,easing:"ease-out"}));
-  document.querySelectorAll("#main h2,#main>.card,#main .panel>.card,#main .tile,#main .grid>.card").forEach(el=>{
+  document.querySelectorAll("#main .intro,#main .panel>h2,#main .rules>div,#main>.card,#main .panel>.card,#main .tile,#main .grid>.card").forEach(el=>{
     if(skip?.(el)||!onScreen(rectOf(el)))return;
     el.animate([{opacity:0,transform:`translate(${dir*48}px,${dir?0:18}px) scale(.94)`},{opacity:1,transform:"none"}],{duration:560,delay:Math.min(i++*22,220),easing:SPRING,fill:"backwards"});});}
 
@@ -194,9 +197,9 @@ function viewSwitch(){const t=T();
   return `<div class="views" role="group" aria-label="${esc(t.vLabel)}">${[["tiles","▦",t.vTiles],["list","☰",t.vList]].map(([v,ic,n])=>
     `<button type="button" id="view-${v}" aria-pressed="${VIEW===v}" onclick="setView('${v}')">${VIEW===v?THUMB:""}<span aria-hidden="true">${ic}</span> ${esc(n)}</button>`).join("")}</div>`;}
 function programs(){const t=T(),p=P();
-  let h=`<div class="card"><h2>${esc(p[LANG].name)}</h2><p class="muted" style="margin:0">${esc(p[LANG].info)}<br>${esc(t.tapTile)}</p>${viewSwitch()}</div>`;
+  let h=`<div class="intro"><div class="row"><h2>${esc(p[LANG].name)}</h2>${viewSwitch()}</div><p class="muted">${esc(p[LANG].info)} ${esc(t.tapTile)}</p></div>`;
   p.days.forEach(d=>{h+=`<section class="panel" id="day-${d.id}"><h2>${esc(d[LANG])}</h2>${VIEW==="list"?d.items.map(longCard).join(""):`<div class="tiles">${d.items.map(tile).join("")}</div>`}</section>`;});
-  h+=`<h2>${esc(t.rules)}</h2><div class="grid">${LIB.rules.map(r=>`<div class="card"><h3>${esc(r[LANG][0])}</h3><div class="muted">${esc(r[LANG][1])}</div></div>`).join("")}</div>`;
+  h+=`<section class="panel rules"><h2>${esc(t.rules)}</h2>${LIB.rules.map(r=>`<div><h3>${esc(r[LANG][0])}</h3><p class="muted">${esc(r[LANG][1])}</p></div>`).join("")}</section>`;
   $("#main").innerHTML=h;}
 
 function library(){const t=T(),groups=[...new Set(Object.keys(LIB.ex).map(k=>X(k).group))];
