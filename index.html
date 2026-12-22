@@ -78,6 +78,8 @@ ul,ol{margin:4px 0 10px;padding-inline-start:22px;line-height:1.8}
  --lift:0 4px 5px -3px rgba(var(--glow),.75),0 8px 12px -6px rgba(var(--glow),.45),0 16px 28px -8px rgba(var(--sh),.34);
  --bevel:linear-gradient(180deg,rgba(var(--tone),.42),rgba(255,255,255,.95) 9%,rgba(255,255,255,.55) 40%,rgba(var(--tone),.2) 74%,rgba(255,255,255,.95) 93%,rgba(var(--glow),.4))}
 *{-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation} /* quick double taps must not zoom the page; pinch zoom still works */
+button,.card{touch-action:manipulation}
 html{background:var(--page)}
 body{background:none;padding-bottom:calc(96px + var(--safe))}
 body::before{content:"";position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;background:var(--page) url(bg.jpg?v=4) center/cover no-repeat}
@@ -89,20 +91,19 @@ main .card::after,.tile::after,header::after,nav::after,.views::after,.thumb::af
 .tile .fig{border-radius:17px}
 main .fig{border-radius:20px;box-shadow:0 0 0 .5px rgba(var(--sh),.16),0 3px 8px rgba(var(--sh),.14)}
 .card.ex,.lib{margin-bottom:22px}.tiles{gap:14px}
-/* one large glass panel per group, with the exercises lying directly on it (no frames inside the frame).
-   Its rim is plain shadows, not a mask: in list view it is thousands of pixels tall. The inside is nearly
-   white so the white background of the GIFs disappears into it. */
-.panel{border-radius:36px;padding:20px;margin-bottom:28px;background:linear-gradient(180deg,rgba(var(--tone),.16),rgba(255,255,255,.88) 84px);box-shadow:var(--rim),inset 0 0 0 4px rgba(255,255,255,.55),inset 0 0 0 4.5px rgba(var(--sh),.12),var(--lift)}
+/* one large glass panel per group, with a glass card for each exercise on it.
+   The panel's rim is plain shadows, not a mask: in list view it is thousands of pixels tall. */
+.panel{border-radius:40px;padding:20px;margin-bottom:28px;background:linear-gradient(180deg,rgba(var(--tone),.17),rgba(255,255,255,.3) 90px,rgba(255,255,255,.42) calc(100% - 60px),rgba(255,255,255,.8));box-shadow:var(--rim),inset 0 0 0 4px rgba(255,255,255,.5),inset 0 0 0 4.5px rgba(var(--sh),.12),var(--lift)}
 .panel>h2{margin:2px 6px 16px}
 .panel .tiles{margin-bottom:0}
-.panel .tile,.panel>.card{background:none;box-shadow:none;padding:0;border-radius:20px}
-.panel .tile::after,.panel>.card::after{content:none}
-.panel .fig{box-shadow:none}
+.panel .tile,.panel>.card{box-shadow:var(--rim),0 4px 5px -3px rgba(var(--glow),.75),0 10px 18px -6px rgba(var(--sh),.32)}
+.panel .tile{padding:11px 11px 16px;border-radius:29px}
+.panel .tile .fig{border-radius:19px}
+.panel>.card{padding:16px;margin-bottom:18px}.panel>.card:last-child{margin-bottom:0}
 .panel .tnum,.panel .num{background:rgba(var(--tone),.24);color:var(--n);box-shadow:none}
-.panel .tnum{top:2px;inset-inline-start:2px;width:22px;height:22px;font-size:12px}
-.panel .twarn{top:0;inset-inline-end:2px}
-.panel>.card{margin:0;padding:22px 6px;border-radius:0;border-top:1px solid rgba(var(--sh),.13)}
-.panel>.card:last-child{padding-bottom:4px}
+.panel .tnum{top:15px;inset-inline-start:15px;width:22px;height:22px;font-size:12px}
+.panel .twarn{top:13px;inset-inline-end:15px}
+.rules{background:linear-gradient(180deg,rgba(var(--tone),.16),rgba(255,255,255,.88) 84px)}
 .rules>div{padding:12px 6px;border-top:1px solid rgba(var(--sh),.13)}.rules h3{font-size:17px;margin:0}.rules p{margin:2px 0 0;font-size:15px}
 .intro{margin:6px 8px 20px}.intro .row{justify-content:space-between;gap:8px 12px}.intro h2{margin:0}
 .intro p{margin:8px 0 0;font-size:15px;line-height:1.6}
@@ -147,7 +148,7 @@ main{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-ar
 .tile,.card.ex,.lib,button.btn{transition:scale .45s cubic-bezier(.3,1.6,.5,1)}
 .tile:active,.card.ex:active,.lib:active{scale:.965;transition-duration:.12s}
 button.btn:active{scale:.94;transition-duration:.12s}
-@media(max-width:700px){main .grid .card{margin-bottom:0}.tiles{gap:9px 7px}main{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}.panel{padding:18px 14px 20px;border-radius:34px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.panel .tiles{gap:30px 18px}.panel .tile b{font-size:16px}.panel .tsets{font-size:14px}.intro h2{font-size:22px}}
+@media(max-width:700px){main .grid .card{margin-bottom:0}.tiles{gap:9px 7px}main{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}.panel{padding:18px 12px 14px;border-radius:40px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.panel .tiles{gap:18px 14px}.panel .tile b{font-size:16px}.panel .tsets{font-size:14px}.intro h2{font-size:22px}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header,nav,#modalBody{background:rgba(253,250,244,.97)}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){header,nav,#modalBody,main .card,.tile{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.tile,.card.ex,.lib,button.btn{transition:none}.tile:active,.card.ex:active,.lib:active,button.btn:active{scale:none}}
