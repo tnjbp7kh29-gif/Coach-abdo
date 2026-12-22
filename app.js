@@ -134,7 +134,7 @@ function openEx(k,src){const e=X(k),t=T();FROM=src||null;CLOSING?.cancel();CLOSI
   <div class="card soft"><h3>⬆️ ${esc(t.harder)}</h3>${esc(e.harder)}</div></div>`;
   const m=$("#modal");m.classList.add("open");m.scrollTop=0;
   if(still())return;
-  m.animate([{backgroundColor:"rgba(14,18,25,0)"},{backgroundColor:"rgba(14,18,25,.35)"}],{duration:260,easing:"ease-out"});
+  m.animate([{backgroundColor:"rgba(60,48,26,0)"},{backgroundColor:"rgba(60,48,26,.28)"}],{duration:260,easing:"ease-out"});
   $("#modalBody").animate([{opacity:0,transform:fromTile()},{opacity:1,offset:.3},{opacity:1,transform:"none"}],{duration:600,easing:SOFT});}
 // where the sheet grows from and shrinks back to: the tapped exercise
 function fromTile(){const b=rectOf($("#modalBody")),s=FROM?.isConnected?rectOf(FROM):null;
@@ -142,7 +142,7 @@ function fromTile(){const b=rectOf($("#modalBody")),s=FROM?.isConnected?rectOf(F
   return `translate(${s.left-b.left}px,${s.top-b.top}px) scale(${s.width/b.width})`;}
 function closeModal(){const m=$("#modal");if(!m.classList.contains("open")||CLOSING)return;
   if(still()){m.classList.remove("open");return;}
-  m.animate([{backgroundColor:"rgba(14,18,25,.35)"},{backgroundColor:"rgba(14,18,25,0)"}],{duration:300,easing:"ease-out",fill:"forwards"}).finished.then(x=>x.cancel(),()=>{});
+  m.animate([{backgroundColor:"rgba(60,48,26,.28)"},{backgroundColor:"rgba(60,48,26,0)"}],{duration:300,easing:"ease-out",fill:"forwards"}).finished.then(x=>x.cancel(),()=>{});
   const c=CLOSING=$("#modalBody").animate([{opacity:1,transform:"none"},{opacity:1,offset:.45},{opacity:0,transform:fromTile()}],{duration:300,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
   c.onfinish=()=>{m.classList.remove("open");c.cancel();if(CLOSING===c)CLOSING=null;};}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
