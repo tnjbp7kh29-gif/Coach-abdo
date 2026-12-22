@@ -90,6 +90,11 @@ main .card::after,.tile::after,header::after,nav::after,.views::after,.thumb::af
 .tile .fig{border-radius:17px}
 main .fig{border-radius:20px;box-shadow:0 0 0 .5px rgba(var(--sh),.16),0 3px 8px rgba(var(--sh),.14)}
 .card.ex,.lib{margin-bottom:22px}.tiles{gap:14px}
+/* one large glass panel per day. Its rim is plain shadows, not a mask: in list view it is thousands of pixels tall */
+.panel{border-radius:36px;padding:16px;margin-bottom:26px;background:linear-gradient(180deg,rgba(var(--tone),.17),rgba(255,255,255,.3) 90px,rgba(255,255,255,.42) calc(100% - 60px),rgba(255,255,255,.8));box-shadow:var(--rim),inset 0 0 0 4px rgba(255,255,255,.5),inset 0 0 0 4.5px rgba(var(--sh),.13),var(--lift)}
+.panel>h2{margin:2px 8px 12px}
+.panel .tiles{margin-bottom:0}.panel>.card:last-child{margin-bottom:0}
+.panel .tile,.panel>.card{box-shadow:var(--rim),0 3px 4px -2px rgba(var(--glow),.6),0 8px 14px -5px rgba(var(--sh),.32)}
 .tile:hover,.card.ex:hover,.lib:hover{outline:none}
 button.tile:focus-visible{outline:3px solid var(--acc)}
 .sets,.tsets{color:#45402f}
@@ -127,7 +132,7 @@ main{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-ar
 .tile,.card.ex,.lib,#langBtn,button.btn{transition:scale .45s cubic-bezier(.3,1.6,.5,1)}
 .tile:active,.card.ex:active,.lib:active{scale:.965;transition-duration:.12s}
 #langBtn:active,button.btn:active{scale:.94;transition-duration:.12s}
-@media(max-width:700px){main .grid .card{margin-bottom:0}.tiles{gap:12px 10px}}
+@media(max-width:700px){main .grid .card{margin-bottom:0}.tiles{gap:9px 7px}main{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}.panel{padding:13px 11px 12px;border-radius:34px}.panel>.card{padding:14px;margin-bottom:12px;border-radius:25px}.tile{padding:8px 7px 12px;border-radius:24px}.tnum{top:12px;inset-inline-start:11px}.twarn{top:11px;inset-inline-end:11px}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header,nav,#modalBody{background:rgba(253,250,244,.97)}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){header,nav,#modalBody,main .card,.tile{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.tile,.card.ex,.lib,#langBtn,button.btn{transition:none}.tile:active,.card.ex:active,.lib:active,#langBtn:active,button.btn:active{scale:none}}
@@ -144,7 +149,7 @@ main{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-ar
 <p class="privnote" id="privnote"></p>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="card" id="modalBody"></div></div>
 <div class="timer" id="timer"><span>⏱️</span><span id="timerTxt">60</span><button class="btn light" onclick="stopTimer()">✕</button></div>
-<script src="exercises.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="exercises.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

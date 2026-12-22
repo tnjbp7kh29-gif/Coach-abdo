@@ -106,7 +106,8 @@ function glide(sel,from){const th=thumb(sel);if(!th||!from||still())return;const
   th.animate([{scale:"1 1"},{scale:"1.1 1.16",offset:.3},{scale:"1 1"}],{duration:480,easing:"ease-out"});}
 // bring in what is on screen, one item after another (dir: 1 from the right, -1 from the left, 0 from below)
 function reveal(dir,skip){if(still())return;let i=0;
-  document.querySelectorAll("#main>h2,#main>.card,#main .tile,#main .grid>.card").forEach(el=>{
+  if(!skip)document.querySelectorAll("#main .panel").forEach(el=>onScreen(rectOf(el))&&el.animate([{opacity:0},{opacity:1}],{duration:320,easing:"ease-out"}));
+  document.querySelectorAll("#main h2,#main>.card,#main .panel>.card,#main .tile,#main .grid>.card").forEach(el=>{
     if(skip?.(el)||!onScreen(rectOf(el)))return;
     el.animate([{opacity:0,transform:`translate(${dir*48}px,${dir?0:18}px) scale(.94)`},{opacity:1,transform:"none"}],{duration:560,delay:Math.min(i++*22,220),easing:SPRING,fill:"backwards"});});}
 
@@ -194,7 +195,7 @@ function viewSwitch(){const t=T();
     `<button type="button" id="view-${v}" aria-pressed="${VIEW===v}" onclick="setView('${v}')">${VIEW===v?THUMB:""}<span aria-hidden="true">${ic}</span> ${esc(n)}</button>`).join("")}</div>`;}
 function programs(){const t=T(),p=P();
   let h=`<div class="card"><h2>${esc(p[LANG].name)}</h2><p class="muted" style="margin:0">${esc(p[LANG].info)}<br>${esc(t.tapTile)}</p>${viewSwitch()}</div>`;
-  p.days.forEach(d=>{h+=`<h2>${esc(d[LANG])}</h2>${VIEW==="list"?d.items.map(longCard).join(""):`<div class="tiles">${d.items.map(tile).join("")}</div>`}`;});
+  p.days.forEach(d=>{h+=`<section class="panel" id="day-${d.id}"><h2>${esc(d[LANG])}</h2>${VIEW==="list"?d.items.map(longCard).join(""):`<div class="tiles">${d.items.map(tile).join("")}</div>`}</section>`;});
   h+=`<h2>${esc(t.rules)}</h2><div class="grid">${LIB.rules.map(r=>`<div class="card"><h3>${esc(r[LANG][0])}</h3><div class="muted">${esc(r[LANG][1])}</div></div>`).join("")}</div>`;
   $("#main").innerHTML=h;}
 
