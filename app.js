@@ -1,0 +1,235 @@
+const UI={
+ar:{app:"Coach Abdo",client:"العميلة",tabs:{programs:"برنامج اليوم",library:"جميع التمارين",workout:"الحصة",progress:"التقدم",inbody:"InBody",clients:"العملاء"},
+ lang:"English",start:"ابدئي الحصة",sets:"مجموعات",tapMore:"اضغطي للتفاصيل الكاملة",rules:"قواعد عامة",search:"ابحثي عن تمرين...",allGroups:"كل العضلات",
+ close:"إغلاق",muscles:"العضلات",equipment:"المعدات",tempo:"الإيقاع",breathing:"التنفس",how:"طريقة التنفيذ",tips:"نصائح",mistakes:"أخطاء شائعة",easier:"نسخة أسهل",harder:"نسخة أصعب",
+ logTitle:"تسجيل الحصة",date:"التاريخ",rest:"راحة",sec:"ث",lastTime:"آخر مرة",kg:"كغ",set:"المجموعة",weight:"الوزن (كغ)",reps:"العدات / الثواني",done:"تمت",
+ notes:"ملاحظات الحصة",notesPh:"مثلاً: حسّت بتعب في الكتف، زدنا عدة في الـ Row...",rpe:"التعب (RPE 1–10)",saveSession:"حفظ الحصة",saved:"تم حفظ الحصة",
+ progress:"التقدم",nSessions:"عدد الحصص المسجلة",allSessions:"كل الحصص",day:"اليوم",del:"حذف",csv:"نسخ CSV",noData:"لا توجد بيانات بعد.",
+ vol:"الحجم (كغ × عدات)",best:"أفضل عدد عدات",delSession:"حذف هذه الحصة؟",copied:"تم نسخ البيانات (CSV)",noCopy:"النسخ غير متاح هنا",
+ ibTitle:"InBody والقياسات",ib:{weight:"الوزن (كغ)",muscle:"الكتلة العضلية (كغ)",fatkg:"كتلة الدهون (كغ)",fatpct:"نسبة الدهون %",visceral:"الدهون الحشوية",waist:"الخصر (سم)",score:"نقاط InBody"},
+ wt:"الوزن",mus:"العضل",fat:"الدهون",newMeasure:"قياس جديد",save:"حفظ",delIb:"حذف هذا القياس؟",
+ name:"الاسم",age:"العمر",height:"الطول (سم)",curWeight:"الوزن الحالي (كغ)",goal:"الهدف",cnotes:"ملاحظات صحية",delClient:"حذف العميلة",
+ nutrition:"التغذية (تقدير بسيط)",protein:"البروتين اليومي",perKg:"1.5–1.6 غ لكل كغ",g:"غ",steps:"الخطوات",perDay:"في اليوم",water:"الماء",liters:"لتر",
+ deficit:"عجز معتدل فقط (حوالي 300–400 سعرة)، بدون أكل قليل بشكل حاد.",newClient:"عميل جديد",add:"إضافة",delClientQ:"حذف {n} وكل بياناتها؟",
+ yes:"نعم",cancel:"إلغاء",me:"أنا",saveFail:"تعذّر الحفظ في الحساب، البيانات محفوظة على هذا الجهاز",
+ where:{local:"بياناتك محفوظة على هذا الجهاز.",account:"بياناتك محفوظة في حسابك وتتزامن بين أجهزتك.",mac:"بياناتك محفوظة على الماك."}},
+en:{app:"Coach Abdo",client:"Client",tabs:{programs:"Today's program",library:"All exercises",workout:"Workout",progress:"Progress",inbody:"InBody",clients:"Clients"},
+ lang:"العربية",start:"Start workout",sets:"sets",tapMore:"Tap for full details",rules:"General rules",search:"Search exercises...",allGroups:"All muscles",
+ close:"Close",muscles:"Muscles",equipment:"Equipment",tempo:"Tempo",breathing:"Breathing",how:"How to do it",tips:"Tips",mistakes:"Common mistakes",easier:"Easier version",harder:"Harder version",
+ logTitle:"Log workout",date:"Date",rest:"Rest",sec:"s",lastTime:"Last time",kg:"kg",set:"Set",weight:"Weight (kg)",reps:"Reps / seconds",done:"Done",
+ notes:"Session notes",notesPh:"e.g. shoulder felt tired, added a rep on the row...",rpe:"Effort (RPE 1–10)",saveSession:"Save workout",saved:"Workout saved",
+ progress:"Progress",nSessions:"Workouts logged",allSessions:"All workouts",day:"Day",del:"Delete",csv:"Copy CSV",noData:"No data yet.",
+ vol:"Volume (kg × reps)",best:"Best reps",delSession:"Delete this workout?",copied:"Data copied (CSV)",noCopy:"Copy isn't available here",
+ ibTitle:"InBody & measurements",ib:{weight:"Weight (kg)",muscle:"Muscle mass (kg)",fatkg:"Fat mass (kg)",fatpct:"Body fat %",visceral:"Visceral fat",waist:"Waist (cm)",score:"InBody score"},
+ wt:"Weight",mus:"Muscle",fat:"Fat",newMeasure:"New measurement",save:"Save",delIb:"Delete this measurement?",
+ name:"Name",age:"Age",height:"Height (cm)",curWeight:"Current weight (kg)",goal:"Goal",cnotes:"Health notes",delClient:"Delete client",
+ nutrition:"Nutrition (simple estimate)",protein:"Daily protein",perKg:"1.5–1.6 g per kg",g:"g",steps:"Steps",perDay:"a day",water:"Water",liters:"L",
+ deficit:"Moderate deficit only (about 300–400 kcal), no crash dieting.",newClient:"New client",add:"Add",delClientQ:"Delete {n} and all their data?",
+ yes:"Yes",cancel:"Cancel",me:"Me",saveFail:"Couldn't save to your account; data is saved on this device",
+ where:{local:"Your data is saved on this device.",account:"Your data is saved in your account and syncs across your devices.",mac:"Your data is saved on the Mac."}}};
+
+let DB=null,TAB="programs",CUR={prog:null,day:null},LANG="ar";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const T=()=>UI[LANG];
+const X=k=>{const e=LIB.ex[k];return e?{...e[LANG],gif:e.gif}:null;};
+const exName=k=>X(k)?.name||k;
+
+// ---------- storage: account (Claude), Mac server, or this device ----------
+const KEY="coach_app_v1",LKEY="coach_app_lang";
+const blank=()=>({current:"me",clients:[{id:"me",name:"",age:null,height:null,weight:null,goal:"",equipment:"",notes:"",sessions:[],inbody:[]}]});
+let REMOTE=null,SERVER=false,WHERE="local";
+function readLocal(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+async function load(){
+  try{LANG=localStorage.getItem(LKEY)||"en"}catch(e){}
+  if(location.protocol.startsWith("http")&&!window.claude?.use){
+    try{const r=await fetch("/api/data");if(r.ok){DB=await r.json();SERVER=true;WHERE="mac";}}catch(e){}
+  }
+  if(!DB)DB=readLocal()||blank();
+  if(DB.lang)LANG=DB.lang;
+  if(!SERVER)connect();
+}
+async function connect(){
+  try{
+    if(!window.claude?.use)return;
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.doc("data/users/"+id+"/coach/state");
+    const snap=await ref.get();
+    if(snap.exists){const d=snap.data();if(d&&d.json){DB=JSON.parse(d.json);writeLocal();if(DB.lang)LANG=DB.lang;}}
+    else if(snap.metadata&&snap.metadata.fromCache)return;
+    else await ref.set({json:JSON.stringify(DB)});
+    REMOTE=ref;WHERE="account";go(TAB);
+  }catch(e){REMOTE=null;}
+}
+async function save(){
+  if(SERVER){try{await fetch("/api/data",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(DB)});}catch(e){}return;}
+  writeLocal();
+  if(REMOTE){try{await REMOTE.set({json:JSON.stringify(DB)})}catch(e){toast(T().saveFail)}}
+}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+function ask(msg){return new Promise(r=>{const w=document.createElement("div");w.className="dlg";
+  w.innerHTML=`<div class="dlgb"><p></p><div class="row"><button class="btn">${esc(T().yes)}</button><button class="btn light">${esc(T().cancel)}</button></div></div>`;
+  w.querySelector("p").textContent=msg;const [y,n]=w.querySelectorAll("button");
+  const done=v=>{w.remove();r(v)};y.onclick=()=>done(true);n.onclick=()=>done(false);document.body.appendChild(w);y.focus();});}
+const client=()=>DB.clients.find(c=>c.id===DB.current)||DB.clients[0];
+const cname=c=>c.name||T().me;
+
+function setLang(l){LANG=l;DB.lang=l;try{localStorage.setItem(LKEY,l)}catch(e){}save();applyLang();go(TAB);}
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
+  $("#clientLbl").textContent=T().client;$("#langBtn").textContent=T().lang;}
+
+// ---------- GIF ----------
+const fig=(k,cls="")=>`<img class="fig ${cls}" src="${esc(LIB.ex[k]?.gif||"")}" alt="${esc(exName(k))}" loading="lazy">`;
+
+// ---------- rest timer ----------
+let tmr=null;
+function startTimer(sec){stopTimer();let left=sec;$("#timer").classList.add("open");$("#timerTxt").textContent=left;
+  tmr=setInterval(()=>{left--;$("#timerTxt").textContent=left;if(left<=0){stopTimer();beep();}},1000);}
+function stopTimer(){clearInterval(tmr);$("#timer").classList.remove("open");}
+function beep(){try{const c=new AudioContext();[0,.35,.7].forEach(d=>{const o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.2);});}catch(e){}}
+
+// ---------- exercise details ----------
+function list(arr,tag="ul"){return `<${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}>`;}
+function openEx(k){const e=X(k),t=T();
+  $("#modalBody").innerHTML=`
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(e.name)}</h2>
+  <button class="btn light" onclick="closeModal()">${esc(t.close)} ✕</button></div>
+  <div class="mgrid">${fig(k,"big")}
+   <div><b>${esc(t.muscles)}:</b><br>${e.muscles.map(m=>`<span class="tag">${esc(m)}</span>`).join("")}
+   <p><b>${esc(t.equipment)}:</b> ${esc(e.equipment)}<br><b>${esc(t.tempo)}:</b> ${esc(e.tempo)}<br><b>${esc(t.breathing)}:</b> ${esc(e.breathing)}</p></div></div>
+  ${e.safety?`<div class="warn">⚠️ ${esc(e.safety)}</div>`:""}
+  <h3>${esc(t.how)}</h3>${list(e.steps,"ol")}
+  <div class="cols"><div><h3>✅ ${esc(t.tips)}</h3>${list(e.tips)}</div><div><h3>❌ ${esc(t.mistakes)}</h3>${list(e.mistakes)}</div></div>
+  <div class="cols"><div class="card soft"><h3>⬇️ ${esc(t.easier)}</h3>${esc(e.easier)}</div>
+  <div class="card soft"><h3>⬆️ ${esc(t.harder)}</h3>${esc(e.harder)}</div></div>`;
+  $("#modal").classList.add("open");}
+function closeModal(){$("#modal").classList.remove("open");}
+
+// ---------- tabs ----------
+const TABK=["programs","library"];
+const ICON={programs:"📋",library:"📚",workout:"🏋️",progress:"📈",inbody:"⚖️",clients:"👥"};
+function nav(){$("#nav").innerHTML=TABK.map(k=>`<button class="${k===TAB?"on":""}" onclick="go('${k}')">${ICON[k]} ${esc(T().tabs[k])}</button>`).join("");
+  $("#clientSel").innerHTML=DB.clients.map(c=>`<option value="${esc(c.id)}" ${c.id===DB.current?"selected":""}>${esc(cname(c))}</option>`).join("");
+  $("#privnote").textContent=T().where[WHERE];}
+function go(t){TAB=t;nav();window[t]();window.scrollTo(0,0);}
+
+const P=()=>LIB.prog.find(p=>p.id===CUR.prog)||LIB.prog[0];
+const D=()=>{const p=P();return p.days.find(d=>d.id===CUR.day)||p.days[0];};
+function progOptions(){const p=P(),d=D();CUR.prog=p.id;CUR.day=d.id;
+  return `<div class="row">${LIB.prog.length>1?`<select class="in" onchange="CUR.prog=this.value;CUR.day=null;go(TAB)">${LIB.prog.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${esc(x[LANG].name)}</option>`).join("")}</select>`:""}
+  <select class="in" onchange="CUR.day=this.value;go(TAB)">${p.days.map(x=>`<option value="${x.id}" ${x.id===d.id?"selected":""}>${esc(x[LANG])}</option>`).join("")}</select></div>`;}
+const reps=it=>LANG==="ar"?it[2]:it[3];
+
+function programs(){const t=T(),opts=progOptions(),p=P(),d=D();
+  let h=`<div class="card"><h2>${esc(p[LANG].name)}</h2><p class="muted">${esc(p[LANG].info)}</p>${opts}
+</div>`;
+  h+=`<h2>${esc(d[LANG])}</h2>`;
+  d.items.forEach((it,i)=>{const k=it[0],e=X(k);
+    h+=`<div class="card ex" onclick="openEx('${k}')"><div class="num">${i+1}</div>${fig(k)}
+     <div style="flex:1"><h3>${esc(e.name)}</h3><div class="sets">${it[1]} ${esc(t.sets)} × ${esc(reps(it))}</div>
+     <div class="muted">${esc(e.steps[1])}</div>${e.safety?`<div class="warn">⚠️ ${esc(e.safety)}</div>`:""}
+     <div class="muted" style="margin-top:6px">${esc(t.tapMore)} ${LANG==="ar"?"←":"→"}</div></div></div>`;});
+  h+=`<h2>${esc(t.rules)}</h2><div class="grid">${LIB.rules.map(r=>`<div class="card"><h3>${esc(r[LANG][0])}</h3><div class="muted">${esc(r[LANG][1])}</div></div>`).join("")}</div>`;
+  $("#main").innerHTML=h;}
+
+function library(){const t=T(),groups=[...new Set(Object.keys(LIB.ex).map(k=>X(k).group))];
+  $("#main").innerHTML=`<div class="card row"><input id="q" placeholder="🔍 ${esc(t.search)}" style="flex:1" oninput="libList()">
+   <select class="in" id="grp" onchange="libList()"><option value="">${esc(t.allGroups)}</option>${groups.map(g=>`<option>${esc(g)}</option>`).join("")}</select></div><div class="grid" id="lib"></div>`;libList();}
+function libList(){const q=($("#q").value||"").toLowerCase(),g=$("#grp").value;
+  $("#lib").innerHTML=Object.keys(LIB.ex).filter(k=>{const a=LIB.ex[k].ar,e=LIB.ex[k].en,x=X(k);
+     return (!g||x.group===g)&&(!q||(a.name+e.name+a.muscles.join()+e.muscles.join()).toLowerCase().includes(q));})
+   .map(k=>{const x=X(k);return `<div class="card lib" onclick="openEx('${k}')">${fig(k)}<h3>${esc(x.name)}</h3><span class="tag">${esc(x.group)}</span></div>`;}).join("");}
+
+// ---------- workout logging ----------
+function workout(){const t=T(),opts=progOptions(),d=D();
+  let h=`<div class="card"><h2>🏋️ ${esc(t.logTitle)} • ${esc(cname(client()))}</h2>${opts}
+  <div class="row" style="margin-top:10px">${esc(t.date)}: <input type="date" id="wdate" value="${today()}">
+  ${esc(t.rest)}: <button class="btn light" onclick="startTimer(60)">60 ${t.sec}</button><button class="btn light" onclick="startTimer(90)">90 ${t.sec}</button></div></div>`;
+  const last=lastSession(CUR.prog,CUR.day);
+  d.items.forEach((it,i)=>{const k=it[0],sets=it[1],e=X(k),prev=last?.ex?.[k]||[];
+    h+=`<div class="card"><div class="ex" style="cursor:default"><div class="num">${i+1}</div>${fig(k,"sm")}<div style="flex:1">
+     <h3 style="cursor:pointer" onclick="openEx('${k}')">${esc(e.name)} ℹ️</h3><div class="sets">${sets} × ${esc(reps(it))}</div>
+     ${prev.length?`<div class="muted">${esc(t.lastTime)}: ${prev.map(s=>`${s.kg||0}${t.kg}×${s.reps||0}`).join(" , ")}</div>`:""}</div></div>
+     <table><tr><th>${esc(t.set)}</th><th>${esc(t.weight)}</th><th>${esc(t.reps)}</th><th>${esc(t.done)}</th></tr>
+     ${Array.from({length:sets},(_,s)=>`<tr><td>${s+1}</td><td><input class="small" data-k="${k}" data-s="${s}" data-f="kg" type="number" step="0.5" value="${prev[s]?.kg??3}"></td>
+      <td><input class="small" data-k="${k}" data-s="${s}" data-f="reps" type="number" value="${prev[s]?.reps??""}"></td>
+      <td><input type="checkbox" onchange="this.closest('tr').classList.toggle('done',this.checked);if(this.checked)startTimer(60)"></td></tr>`).join("")}</table></div>`;});
+  h+=`<div class="card"><b>${esc(t.notes)}</b><br><textarea id="wnote" rows="3" style="width:100%" placeholder="${esc(t.notesPh)}"></textarea>
+   <div class="row" style="margin-top:8px">${esc(t.rpe)}: <input class="small" id="wrpe" type="number" min="1" max="10" value="7"><button class="btn" onclick="saveSession()">💾 ${esc(t.saveSession)}</button></div></div>`;
+  $("#main").innerHTML=h;}
+function lastSession(prog,day){return [...client().sessions].reverse().find(s=>s.prog===prog&&s.day===day);}
+async function saveSession(){const ex={};document.querySelectorAll("input[data-k]").forEach(i=>{const k=i.dataset.k,s=+i.dataset.s;(ex[k]??=[]);(ex[k][s]??={});ex[k][s][i.dataset.f]=+i.value||0;});
+  client().sessions.push({date:$("#wdate").value,prog:CUR.prog,day:CUR.day,dayName:{ar:D().ar,en:D().en},ex,note:$("#wnote").value,rpe:+$("#wrpe").value});
+  await save();toast(T().saved+" ✅");go("progress");}
+
+// ---------- charts ----------
+function chart(series,labels,unit=""){const W=640,H=220,Pd=36;const all=series.flatMap(s=>s.v).filter(v=>v!=null);if(!all.length)return `<p class='muted'>${esc(T().noData)}</p>`;
+  let mn=Math.min(...all),mx=Math.max(...all);if(mn===mx){mn-=1;mx+=1;}const n=labels.length;
+  const Xp=i=>n<2?W/2:Pd+i*(W-2*Pd)/(n-1),Y=v=>H-Pd-(v-mn)/(mx-mn)*(H-2*Pd);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;direction:ltr"><line x1="${Pd}" y1="${H-Pd}" x2="${W-Pd}" y2="${H-Pd}" stroke="#ccc"/>`;
+  labels.forEach((l,i)=>s+=`<text x="${Xp(i)}" y="${H-12}" font-size="11" text-anchor="middle" fill="#888">${esc(String(l).slice(5))}</text>`);
+  series.forEach(se=>{const pts=se.v.map((v,i)=>v==null?null:[Xp(i),Y(v)]).filter(Boolean);
+    s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${se.c}" stroke-width="3"/>`;
+    se.v.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${Xp(i)}" cy="${Y(v)}" r="4" fill="${se.c}"/><text x="${Xp(i)}" y="${Y(v)-9}" font-size="11" text-anchor="middle" fill="${se.c}">${esc(v)}${unit}</text>`;});});
+  return s+"</svg>"+`<div>${series.map(se=>`<span class="tag" style="background:${se.c}22;color:${se.c}">${esc(se.name)}</span>`).join("")}</div>`;}
+const dayLabel=s=>s.dayName?.[LANG]||s.day||"";
+function progress(){const t=T(),ss=client().sessions;
+  let h=`<div class="card"><h2>📈 ${esc(t.progress)} • ${esc(cname(client()))}</h2><p class="muted">${esc(t.nSessions)}: <b>${ss.length}</b></p>`;
+  const keys=[...new Set(ss.flatMap(s=>Object.keys(s.ex||{})))];
+  if(keys.length){h+=`<select class="in" id="pex" onchange="progChart()">${keys.map(k=>`<option value="${esc(k)}">${esc(exName(k))}</option>`).join("")}</select><div id="pchart"></div>`;}
+  h+=`</div><div class="card" style="overflow:auto"><h3>${esc(t.allSessions)}</h3><table><tr><th>${esc(t.date)}</th><th>${esc(t.day)}</th><th>RPE</th><th>${esc(t.notes)}</th><th></th></tr>
+   ${ss.map((s,i)=>`<tr><td>${esc(s.date)}</td><td>${esc(dayLabel(s))}</td><td>${esc(s.rpe||"")}</td><td>${esc(s.note)}</td><td><button class="btn red" onclick="delSession(${i})">${esc(t.del)}</button></td></tr>`).reverse().join("")}</table>
+   <button class="btn light" style="margin-top:10px" onclick="exportCsv()">📋 ${esc(t.csv)}</button></div>`;
+  $("#main").innerHTML=h;if(keys.length)progChart();}
+function progChart(){const k=$("#pex").value;const ss=client().sessions.filter(s=>s.ex&&s.ex[k]);
+  const vol=ss.map(s=>s.ex[k].reduce((a,x)=>a+(x?.kg||1)*(x?.reps||0),0)),best=ss.map(s=>Math.max(...s.ex[k].map(x=>x?.reps||0)));
+  $("#pchart").innerHTML=chart([{name:T().vol,v:vol,c:"#42522a"},{name:T().best,v:best,c:"#e0703f"}],ss.map(s=>s.date));}
+async function delSession(i){if(!await ask(T().delSession))return;client().sessions.splice(i,1);await save();progress();}
+async function exportCsv(){const r=[["date","day","exercise","set","kg","reps","rpe","note"]];
+  client().sessions.forEach(s=>Object.entries(s.ex||{}).forEach(([k,sets])=>sets.forEach((x,i)=>r.push([s.date,dayLabel(s),LIB.ex[k]?.en.name||k,i+1,x?.kg,x?.reps,s.rpe,s.note]))));
+  const csv=r.map(l=>l.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  try{await navigator.clipboard.writeText(csv);toast(T().copied)}catch(e){toast(T().noCopy)}}
+
+// ---------- InBody ----------
+const IBK=["weight","muscle","fatkg","fatpct","visceral","waist","score"];
+function inbody(){const t=T(),c=client(),L=(c.inbody||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  let h=`<div class="card"><h2>⚖️ ${esc(t.ibTitle)} • ${esc(cname(c))}</h2>
+   ${chart([{name:t.wt,v:L.map(x=>x.weight??null),c:"#1f2418"},{name:t.mus,v:L.map(x=>x.muscle??null),c:"#42522a"},{name:t.fat,v:L.map(x=>x.fatkg??null),c:"#e0703f"}],L.map(x=>x.date)," ")}</div>
+   <div class="card" style="overflow:auto"><table><tr><th>${esc(t.date)}</th>${IBK.map(k=>`<th>${esc(t.ib[k])}</th>`).join("")}<th></th></tr>
+   ${L.map((x,i)=>{const p=L[i-1];return `<tr><td>${esc(x.date)}</td>${IBK.map(k=>{const d=p&&x[k]!=null&&p[k]!=null?+(x[k]-p[k]).toFixed(1):null;
+     return `<td>${esc(x[k]??"—")} ${d?`<small style="color:${(k==="muscle"||k==="score")===(d>0)?"#42522a":"#e0703f"}">(${d>0?"+":""}${d})</small>`:""}</td>`}).join("")}
+     <td><button class="btn red" onclick="delIb('${esc(x.date)}')">${esc(t.del)}</button></td></tr>`}).join("")}</table></div>
+   <div class="card"><h3>➕ ${esc(t.newMeasure)}</h3><div class="row"><input type="date" id="ib_date" value="${today()}">
+   ${IBK.map(k=>`<label>${esc(t.ib[k])}<br><input class="small" id="ib_${k}" type="number" step="0.1"></label>`).join("")}<button class="btn" onclick="addIb()">${esc(t.save)}</button></div></div>`;
+  $("#main").innerHTML=h;}
+async function addIb(){const e={date:$("#ib_date").value};IBK.forEach(k=>{const v=$("#ib_"+k).value;if(v!=="")e[k]=+v;});
+  const c=client();c.inbody=(c.inbody||[]).filter(x=>x.date!==e.date);c.inbody.push(e);await save();inbody();}
+async function delIb(d){if(!await ask(T().delIb))return;const c=client();c.inbody=c.inbody.filter(x=>x.date!==d);await save();inbody();}
+
+// ---------- clients + nutrition ----------
+function clients(){const t=T(),c=client(),w=c.weight||70;
+  let h=`<div class="card"><h2>👥 ${esc(cname(c))}</h2><div class="cols">
+   <label>${esc(t.name)}<br><input id="c_name" value="${esc(c.name)}"></label><label>${esc(t.age)}<br><input id="c_age" type="number" value="${esc(c.age??"")}"></label>
+   <label>${esc(t.height)}<br><input id="c_height" type="number" value="${esc(c.height??"")}"></label><label>${esc(t.curWeight)}<br><input id="c_weight" type="number" step="0.1" value="${esc(c.weight??"")}"></label>
+   <label>${esc(t.goal)}<br><input id="c_goal" value="${esc(c.goal)}" style="width:100%"></label><label>${esc(t.equipment)}<br><input id="c_equip" value="${esc(c.equipment)}" style="width:100%"></label></div>
+   <label>${esc(t.cnotes)}<br><textarea id="c_notes" rows="3" style="width:100%">${esc(c.notes)}</textarea></label>
+   <div class="row"><button class="btn" onclick="saveClient()">💾 ${esc(t.save)}</button>${DB.clients.length>1?`<button class="btn red" onclick="delClient()">${esc(t.delClient)}</button>`:""}</div></div>
+   <div class="card"><h3>🍗 ${esc(t.nutrition)}</h3><p>${esc(t.protein)}: <b class="green">${Math.round(w*1.5)}–${Math.round(w*1.6)} ${t.g}</b> (${esc(t.perKg)})<br>
+   ${esc(t.steps)}: <b class="green">8,000+</b> ${esc(t.perDay)} • ${esc(t.water)}: <b class="green">${(w*0.035).toFixed(1)} ${t.liters}</b><br>
+   <span class="muted">${esc(t.deficit)}</span></p></div>
+   <div class="card"><h3>➕ ${esc(t.newClient)}</h3><div class="row"><input id="n_name" placeholder="${esc(t.name)}"><button class="btn" onclick="addClient()">${esc(t.add)}</button></div></div>`;
+  $("#main").innerHTML=h;}
+async function saveClient(){const c=client();c.name=$("#c_name").value;["age","height","weight"].forEach(k=>c[k]=+$("#c_"+k).value||null);
+  c.goal=$("#c_goal").value;c.equipment=$("#c_equip").value;c.notes=$("#c_notes").value;await save();go("clients");}
+async function addClient(){const n=$("#n_name").value.trim();if(!n)return;const id="c"+Date.now();
+  DB.clients.push({id,name:n,age:null,height:null,weight:null,goal:"",equipment:"",notes:"",sessions:[],inbody:[]});DB.current=id;await save();go("clients");}
+async function delClient(){if(!await ask(T().delClientQ.replace("{n}",cname(client()))))return;DB.clients=DB.clients.filter(c=>c.id!==DB.current);DB.current=DB.clients[0].id;await save();go("clients");}
+
+$("#clientSel").onchange=e=>{DB.current=e.target.value;save();go(TAB);};
+$("#langBtn").onclick=()=>setLang(LANG==="ar"?"en":"ar");
+addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+load().then(()=>{applyLang();const h=location.hash.slice(1);go(TABK.includes(h)?h:"programs");});
