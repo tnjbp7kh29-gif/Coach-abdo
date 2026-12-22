@@ -47,6 +47,15 @@ th{color:var(--muted);font-size:14px}
 .modal.open{display:flex}.modal>.card{max-width:860px;width:100%}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:700px){.cols,.mgrid{grid-template-columns:minmax(0,1fr)}.ex{flex-wrap:wrap}.fig,.fig.sm{width:100%;height:240px}header h1{font-size:20px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:inherit;text-align:center;background:var(--card);border:0;border-radius:14px;padding:8px 6px 10px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tile:hover{outline:2px solid var(--g)}
+.tile .fig{width:100%;height:auto;aspect-ratio:4/3;border-radius:10px}
+.tile b{font-size:15px;line-height:1.35}
+.tsets{margin-top:auto;font-weight:800;color:var(--g);font-size:14px;line-height:1.35}
+.tnum{position:absolute;top:6px;inset-inline-start:6px;z-index:1;width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.twarn{position:absolute;top:6px;inset-inline-end:6px;z-index:1;font-size:14px}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile b{font-size:13px}.tsets{font-size:12px}}
 ul,ol{margin:4px 0 10px;padding-inline-start:22px;line-height:1.8}
 .timer{position:fixed;bottom:18px;inset-inline-start:18px;background:var(--n);color:#fff;border-radius:18px;padding:12px 18px;font-size:28px;font-weight:800;display:none;z-index:15;gap:10px;align-items:center}
 .timer.open{display:flex}
@@ -67,7 +76,7 @@ ul,ol{margin:4px 0 10px;padding-inline-start:22px;line-height:1.8}
 <p class="privnote" id="privnote"></p>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="card" id="modalBody"></div></div>
 <div class="timer" id="timer"><span>⏱️</span><span id="timerTxt">60</span><button class="btn light" onclick="stopTimer()">✕</button></div>
-<script src="exercises.js"></script>
-<script src="app.js"></script>
+<script src="exercises.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
