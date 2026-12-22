@@ -44,7 +44,7 @@ function readLocal(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s
 function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 async function load(){
   try{LANG=localStorage.getItem(LKEY)||"en"}catch(e){}
-  if(location.protocol.startsWith("http")&&!window.claude?.use){
+  if(location.protocol.startsWith("http")&&!location.hostname.endsWith("github.io")&&!window.claude?.use){
     try{const r=await fetch("/api/data");if(r.ok){DB=await r.json();SERVER=true;WHERE="mac";}}catch(e){}
   }
   if(!DB)DB=readLocal()||blank();
