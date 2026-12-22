@@ -132,14 +132,22 @@ const DKEY="coach-abdo-done";
 let DONE={day:"",ex:[]};try{DONE=JSON.parse(localStorage.getItem(DKEY))||DONE}catch(e){}
 const doneToday=()=>{if(DONE.day!==today()||!Array.isArray(DONE.ex))DONE={day:today(),ex:[]};return DONE.ex;};
 const isDone=k=>doneToday().includes(k);
-const CHECK=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.8 4.8L19.5 7"/></svg>`;
-// small round button on the exercise card; the big one is in the details, both show the same state
-const okBtn=k=>`<button type="button" class="ok" data-ex="${k}" aria-label="${esc(T().tickOn)}: ${esc(exName(k))}" aria-pressed="${isDone(k)}" onclick="event.stopPropagation();toggleDone('${k}',this)"><i>${CHECK}</i></button>`;
-function toggleDone(k,btn){const ex=doneToday();DONE.ex=ex.includes(k)?ex.filter(x=>x!==k):[...ex,k];
+// on/off switch: green fill and knob
+const SWITCH=`<span class="sw" aria-hidden="true"><span class="swg"></span><span class="swk"></span></span>`;
+// small switch on the exercise card; the big one is in the details, both show the same state
+const okBtn=k=>`<button type="button" class="ok" role="switch" data-ex="${k}" aria-label="${esc(T().tickOn)}: ${esc(exName(k))}" aria-checked="${isDone(k)}" onclick="event.stopPropagation();toggleDone('${k}',this)">${SWITCH}</button>`;
+function toggleDone(k,btn){const ex=doneToday(),on=!ex.includes(k);DONE.ex=on?[...ex,k]:ex.filter(x=>x!==k);
   try{localStorage.setItem(DKEY,JSON.stringify(DONE))}catch(e){}
-  showDone();
-  if(!still())btn.firstElementChild.animate([{scale:".8"},{scale:"1"}],{duration:560,easing:SPRING});}
-function showDone(){document.querySelectorAll("[data-ex]").forEach(b=>b.setAttribute("aria-pressed",isDone(b.dataset.ex)));}
+  showDone();flip(btn,on);}
+function showDone(){document.querySelectorAll("[data-ex]").forEach(b=>b.setAttribute("aria-checked",isDone(b.dataset.ex)));}
+// the knob stretches, slides and settles. Each step: [time, knob position, knob width, green, size of the white part left]
+const FLIP={on:[460,[0,0,1,0,1],[.11,0,1.05,0,1],[.22,0,1.1,.04,1],[.3,.03,1.12,.15,.97],[.37,.09,1.15,.3,.9],[.44,.23,1.17,.45,.78],[.52,.58,1.19,.58,.56],[.56,.73,1.15,.68,.44],[.63,.83,1.11,.8,.28],[.7,.88,1.07,.88,.14],[.78,.93,1.04,.94,.05],[.85,.965,1.02,.98,0],[1,1,1,1,0]],
+  off:[360,[0,1,1,1,0],[.05,.87,1.04,.94,.1],[.19,.65,1.04,.82,.28],[.24,.44,1.06,.7,.45],[.33,.29,1.1,.56,.62],[.48,.05,1.19,.3,.88],[.57,0,1.18,.1,.98],[.67,0,1.14,0,1],[.76,0,1.1,0,1],[.86,0,1.06,0,1],[1,0,1,0,1]]};
+function flip(btn,on){if(still())return;const [duration,...st]=FLIP[on?"on":"off"],rtl=LANG==="ar",side=rtl?"marginRight":"marginLeft";
+  const run=(sel,f)=>{const el=btn.querySelector(sel);el.getAnimations().forEach(x=>x.cancel());el.animate(st.map(s=>({offset:s[0],...f(s)})),{duration});};
+  run(".swk",s=>({[side]:s[1]*.738+"em",width:s[2]*.87+"em"}));
+  // green grows inwards from the edge. Drawn without opacity or transform, so the parts can't flicker as separate layers
+  run(".swg",s=>({background:"transparent",boxShadow:`inset ${(rtl?-1:1)*.3*(1-s[4])}em 0 0 ${.51*(1-s[4])+.022}em rgba(43,241,69,${s[3]})`}));}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")showDone();}); // reopened on a new day
 
 // ---------- exercise details ----------
@@ -151,7 +159,7 @@ function openEx(k,src){const e=X(k),t=T();FROM=src||null;CLOSING?.cancel();CLOSI
   <button class="btn light" onclick="closeModal()">${esc(t.close)} ✕</button></div>
   <div class="mgrid">${fig(k,"big")}
    <div><div class="mus"><div><b>${esc(t.muscles)}:</b><br>${e.muscles.map(m=>`<span class="tag">${esc(m)}</span>`).join("")}</div>
-    <button type="button" class="tick" id="tick" data-ex="${k}" aria-pressed="${isDone(k)}" onclick="toggleDone('${k}',this)"><i>${CHECK}</i>${esc(t.tick)}</button></div>
+    <button type="button" class="tick" id="tick" role="switch" data-ex="${k}" aria-checked="${isDone(k)}" onclick="toggleDone('${k}',this)">${SWITCH}${esc(t.tick)}</button></div>
    <p><b>${esc(t.equipment)}:</b> ${esc(e.equipment)}<br><b>${esc(t.tempo)}:</b> ${esc(e.tempo)}<br><b>${esc(t.breathing)}:</b> ${esc(e.breathing)}</p></div></div>
   ${e.safety?`<div class="warn">⚠️ ${esc(e.safety)}</div>`:""}
   <h3>${esc(t.how)}</h3>${list(e.steps,"ol")}
