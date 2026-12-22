@@ -119,7 +119,6 @@ main .fig{border-radius:20px;box-shadow:0 0 0 .5px rgba(var(--sh),.16),0 3px 8px
 .intro .views,#langSw{margin:0;padding:4px;width:auto;flex:0 0 auto}.intro .views button,#langSw button{min-height:44px;padding:0 14px;font-size:14px;white-space:nowrap}
 .panel .tsets{margin-top:0}
 .tile:hover,.card.ex:hover,.lib:hover{outline:none}
-button.tile:focus-visible{outline:3px solid var(--acc)}
 .sets,.tsets{color:#45402f}
 .num,.tnum{background:linear-gradient(180deg,#3a3d44,#17181b);color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 2px 5px rgba(var(--sh),.35)}
 .tnum{top:14px;inset-inline-start:13px}.twarn{top:13px;inset-inline-end:14px}
@@ -158,9 +157,33 @@ main{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-ar
 .tile:active,.card.ex:active,.lib:active{scale:.965;transition-duration:.12s}
 button.btn:active{scale:.94;transition-duration:.12s}
 @media(max-width:700px){main .grid .card{margin-bottom:0}.tiles{gap:9px 7px}main{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}.panel{padding:0 4px}.rules{padding:18px 14px 14px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.panel .tiles{gap:20px 16px}.panel .tile b{font-size:16px}.panel .tsets{font-size:14px}.intro h2{font-size:22px}}
+/* title and Close stay in reach while the details scroll */
+.mhead{position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:30px}
+.mhead h2{margin:0;flex:1}.mhead .btn{flex:none}
+.mhead::before{content:"";position:absolute;inset:-7px -9px -7px -14px;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,rgba(247,243,235,.97),rgba(255,254,251,.98));box-shadow:var(--rim),0 3px 4px -2px rgba(var(--glow),.6),0 10px 20px -6px rgba(var(--sh),.4);opacity:0;transition:opacity .2s}
+[dir=rtl] .mhead::before{inset:-7px -14px -7px -9px}.mhead.stuck::before{opacity:1}
+/* done today: the button in the details and the small mark on the exercise card */
+.mus{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.tick{flex:none;display:grid;justify-items:center;gap:5px;min-width:72px;padding:0;border:0;background:none;color:var(--n);font:inherit;font-size:14px;font-weight:700;line-height:1.2;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tick i{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;color:rgba(var(--sh),.5);background:linear-gradient(180deg,rgba(var(--tone),.34),rgba(255,255,255,.5) 55%,rgba(255,255,255,.88));box-shadow:var(--rim),0 4px 5px -2px rgba(var(--glow),.7),0 9px 16px -4px rgba(var(--sh),.38);transition:scale .45s cubic-bezier(.3,1.6,.5,1)}
+.tick i::after{content:"";position:absolute;inset:0;border-radius:50%;padding:4px;background:var(--bevel);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.tick svg,.ok svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.tick svg{width:34px}
+.tick:active i{scale:.92;transition-duration:.12s}.tick:focus-visible{outline:none}.tick:focus-visible i{outline:3px solid var(--acc);outline-offset:3px}
+.tick[aria-pressed=true]{color:#2f6b34}
+.tick[aria-pressed=true] i,.ok[aria-pressed=true] i{color:#fff;background:linear-gradient(180deg,#2f7a38,#4c9d52 60%,#7cc27c)}
+.tick[aria-pressed=true] i::after{opacity:.55}
+.ok{position:absolute;z-index:1;bottom:0;inset-inline-end:0;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ok i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:rgba(var(--sh),.42);background:linear-gradient(180deg,rgba(var(--tone),.3),rgba(255,255,255,.6) 60%,#fff);box-shadow:0 0 0 1px rgba(var(--sh),.36),inset 0 1px 0 #fff,0 2px 4px -1px rgba(var(--sh),.35);transition:scale .45s cubic-bezier(.3,1.6,.5,1)}
+.ok svg{width:16px;stroke-width:3.4}.ok:active i{scale:.88;transition-duration:.12s}
+.ok:focus-visible{outline:none}.ok:focus-visible i{outline:3px solid var(--acc);outline-offset:2px}
+.card.ex .ok{top:14px;bottom:auto;inset-inline-end:12px;width:54px;height:54px}.card.ex .ok i{width:38px;height:38px}.card.ex .ok svg{width:22px}
+.tname{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}.tname:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.tile .tsets{max-width:calc(100% - 50px);text-wrap:balance}
+.tile .tsets.long{margin-inline-end:18px}
+.tile:has(.ok:active),.card.ex:has(.ok:active){scale:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header,nav,#modalBody{background:rgba(253,250,244,.97)}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){header,nav,#modalBody,main .card,.tile{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media(prefers-reduced-motion:reduce){.tile,.card.ex,.lib,button.btn{transition:none}.tile:active,.card.ex:active,.lib:active,button.btn:active{scale:none}}
+@media(prefers-reduced-motion:reduce){.tick i,.ok i,.mhead::before,.tile,.card.ex,.lib,button.btn{transition:none}.tile:active,.card.ex:active,.lib:active,button.btn:active{scale:none}}
 </style>
 </head>
 <body>
@@ -174,7 +197,7 @@ button.btn:active{scale:.94;transition-duration:.12s}
 <p class="privnote" id="privnote"></p>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="card" id="modalBody"></div></div>
 <div class="timer" id="timer"><span>⏱️</span><span id="timerTxt">60</span><button class="btn light" onclick="stopTimer()">✕</button></div>
-<script src="exercises.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="exercises.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

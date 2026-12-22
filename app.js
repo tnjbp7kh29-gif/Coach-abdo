@@ -1,5 +1,5 @@
 const UI={
-ar:{app:"Coach Abdo",vTiles:"خانات",vList:"قائمة",vLabel:"طريقة العرض",tapTile:"اضغطي على أي تمرين لرؤية الشرح الكامل.",client:"العميلة",tabs:{programs:"برنامج اليوم",library:"جميع التمارين",workout:"الحصة",progress:"التقدم",inbody:"InBody",clients:"العملاء"},
+ar:{app:"Coach Abdo",tick:"تم",tickOn:"تم إنجاز التمرين",vTiles:"خانات",vList:"قائمة",vLabel:"طريقة العرض",tapTile:"اضغطي على أي تمرين لرؤية الشرح الكامل.",client:"العميلة",tabs:{programs:"برنامج اليوم",library:"جميع التمارين",workout:"الحصة",progress:"التقدم",inbody:"InBody",clients:"العملاء"},
  lang:"English",start:"ابدئي الحصة",sets:"مجموعات",tapMore:"اضغطي للتفاصيل الكاملة",rules:"قواعد عامة",search:"ابحثي عن تمرين...",allGroups:"كل العضلات",
  close:"إغلاق",muscles:"العضلات",equipment:"المعدات",tempo:"الإيقاع",breathing:"التنفس",how:"طريقة التنفيذ",tips:"نصائح",mistakes:"أخطاء شائعة",easier:"نسخة أسهل",harder:"نسخة أصعب",
  logTitle:"تسجيل الحصة",date:"التاريخ",rest:"راحة",sec:"ث",lastTime:"آخر مرة",kg:"كغ",set:"المجموعة",weight:"الوزن (كغ)",reps:"العدات / الثواني",done:"تمت",
@@ -13,7 +13,7 @@ ar:{app:"Coach Abdo",vTiles:"خانات",vList:"قائمة",vLabel:"طريقة �
  deficit:"عجز معتدل فقط (حوالي 300–400 سعرة)، بدون أكل قليل بشكل حاد.",newClient:"عميل جديد",add:"إضافة",delClientQ:"حذف {n} وكل بياناتها؟",
  yes:"نعم",cancel:"إلغاء",me:"أنا",saveFail:"تعذّر الحفظ في الحساب، البيانات محفوظة على هذا الجهاز",
  where:{local:"بياناتك محفوظة على هذا الجهاز.",account:"بياناتك محفوظة في حسابك وتتزامن بين أجهزتك.",mac:"بياناتك محفوظة على الماك."}},
-en:{app:"Coach Abdo",vTiles:"Tiles",vList:"List",vLabel:"View",tapTile:"Tap any exercise for full details.",client:"Client",tabs:{programs:"Today's program",library:"All exercises",workout:"Workout",progress:"Progress",inbody:"InBody",clients:"Clients"},
+en:{app:"Coach Abdo",tick:"Done",tickOn:"Exercise done",vTiles:"Tiles",vList:"List",vLabel:"View",tapTile:"Tap any exercise for full details.",client:"Client",tabs:{programs:"Today's program",library:"All exercises",workout:"Workout",progress:"Progress",inbody:"InBody",clients:"Clients"},
  lang:"العربية",start:"Start workout",sets:"sets",tapMore:"Tap for full details",rules:"General rules",search:"Search exercises...",allGroups:"All muscles",
  close:"Close",muscles:"Muscles",equipment:"Equipment",tempo:"Tempo",breathing:"Breathing",how:"How to do it",tips:"Tips",mistakes:"Common mistakes",easier:"Easier version",harder:"Harder version",
  logTitle:"Log workout",date:"Date",rest:"Rest",sec:"s",lastTime:"Last time",kg:"kg",set:"Set",weight:"Weight (kg)",reps:"Reps / seconds",done:"Done",
@@ -127,22 +127,38 @@ function startTimer(sec){stopTimer();let left=sec;$("#timer").classList.add("ope
 function stopTimer(){clearInterval(tmr);$("#timer").classList.remove("open");}
 function beep(){try{const c=new AudioContext();[0,.35,.7].forEach(d=>{const o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.2);});}catch(e){}}
 
+// ---------- done today: ticked by the client, kept on this device, empty again every new day ----------
+const DKEY="coach-abdo-done";
+let DONE={day:"",ex:[]};try{DONE=JSON.parse(localStorage.getItem(DKEY))||DONE}catch(e){}
+const doneToday=()=>{if(DONE.day!==today()||!Array.isArray(DONE.ex))DONE={day:today(),ex:[]};return DONE.ex;};
+const isDone=k=>doneToday().includes(k);
+const CHECK=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.8 4.8L19.5 7"/></svg>`;
+// small round button on the exercise card; the big one is in the details, both show the same state
+const okBtn=k=>`<button type="button" class="ok" data-ex="${k}" aria-label="${esc(T().tickOn)}: ${esc(exName(k))}" aria-pressed="${isDone(k)}" onclick="event.stopPropagation();toggleDone('${k}',this)"><i>${CHECK}</i></button>`;
+function toggleDone(k,btn){const ex=doneToday();DONE.ex=ex.includes(k)?ex.filter(x=>x!==k):[...ex,k];
+  try{localStorage.setItem(DKEY,JSON.stringify(DONE))}catch(e){}
+  showDone();
+  if(!still())btn.firstElementChild.animate([{scale:".8"},{scale:"1"}],{duration:560,easing:SPRING});}
+function showDone(){document.querySelectorAll("[data-ex]").forEach(b=>b.setAttribute("aria-pressed",isDone(b.dataset.ex)));}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")showDone();}); // reopened on a new day
+
 // ---------- exercise details ----------
 function list(arr,tag="ul"){return `<${tag}>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</${tag}>`;}
 let FROM=null,CLOSING=null;
 function openEx(k,src){const e=X(k),t=T();FROM=src||null;CLOSING?.cancel();CLOSING=null;
   $("#modalBody").innerHTML=`
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(e.name)}</h2>
+  <div class="mhead"><h2>${esc(e.name)}</h2>
   <button class="btn light" onclick="closeModal()">${esc(t.close)} ✕</button></div>
   <div class="mgrid">${fig(k,"big")}
-   <div><b>${esc(t.muscles)}:</b><br>${e.muscles.map(m=>`<span class="tag">${esc(m)}</span>`).join("")}
+   <div><div class="mus"><div><b>${esc(t.muscles)}:</b><br>${e.muscles.map(m=>`<span class="tag">${esc(m)}</span>`).join("")}</div>
+    <button type="button" class="tick" id="tick" data-ex="${k}" aria-pressed="${isDone(k)}" onclick="toggleDone('${k}',this)"><i>${CHECK}</i>${esc(t.tick)}</button></div>
    <p><b>${esc(t.equipment)}:</b> ${esc(e.equipment)}<br><b>${esc(t.tempo)}:</b> ${esc(e.tempo)}<br><b>${esc(t.breathing)}:</b> ${esc(e.breathing)}</p></div></div>
   ${e.safety?`<div class="warn">⚠️ ${esc(e.safety)}</div>`:""}
   <h3>${esc(t.how)}</h3>${list(e.steps,"ol")}
   <div class="cols"><div><h3>✅ ${esc(t.tips)}</h3>${list(e.tips)}</div><div><h3>❌ ${esc(t.mistakes)}</h3>${list(e.mistakes)}</div></div>
   <div class="cols"><div class="card soft"><h3>⬇️ ${esc(t.easier)}</h3>${esc(e.easier)}</div>
   <div class="card soft"><h3>⬆️ ${esc(t.harder)}</h3>${esc(e.harder)}</div></div>`;
-  const m=$("#modal");m.classList.add("open");m.scrollTop=0;
+  const m=$("#modal");m.classList.add("open");m.scrollTop=0;m.onscroll=()=>$(".mhead").classList.toggle("stuck",m.scrollTop>24);m.onscroll();
   if(still())return;
   m.animate([{backgroundColor:"rgba(60,48,26,0)"},{backgroundColor:"rgba(60,48,26,.28)"}],{duration:260,easing:"ease-out"});
   $("#modalBody").animate([{opacity:0,transform:fromTile()},{opacity:1,offset:.3},{opacity:1,transform:"none"}],{duration:600,easing:SOFT});}
@@ -178,10 +194,10 @@ function progOptions(){const p=P(),d=D();CUR.prog=p.id;CUR.day=d.id;
 const reps=it=>LANG==="ar"?it[2]:it[3];
 
 function tile(it,i){const k=it[0],e=X(k);
-  return `<button type="button" class="tile" data-k="${k}" onclick="openEx('${k}',this)"><span class="tnum">${i+1}</span>${e.safety?`<span class="twarn" title="${esc(e.safety)}">⚠️</span>`:""}
-   ${fig(k)}<b>${esc(e.name)}</b><span class="tsets">${esc(`${it[1]} × ${reps(it)}`).replace(/^\d+ × \d+/,"<bdi dir=\"ltr\">$&</bdi>")}</span></button>`;}
+  return `<div class="tile" data-k="${k}" onclick="openEx('${k}',this)"><span class="tnum">${i+1}</span>${e.safety?`<span class="twarn" title="${esc(e.safety)}">⚠️</span>`:""}
+   ${fig(k)}<b><button type="button" class="tname">${esc(e.name)}</button></b><span class="tsets${/[^\d\s]/.test(reps(it))?" long":""}">${esc(`${it[1]} × ${reps(it)}`).replace(/^\d+ × \d+/,"<bdi dir=\"ltr\">$&</bdi>")}</span>${okBtn(k)}</div>`;}
 function longCard(it,i){const k=it[0],e=X(k),t=T();
-  return `<div class="card ex" data-k="${k}" onclick="openEx('${k}',this)"><div class="num">${i+1}</div>${fig(k)}
+  return `<div class="card ex" data-k="${k}" onclick="openEx('${k}',this)"><div class="num">${i+1}</div>${okBtn(k)}${fig(k)}
      <div style="flex:1"><h3>${esc(e.name)}</h3><div class="sets">${it[1]} ${esc(t.sets)} × ${esc(reps(it))}</div>
      <div class="muted">${esc(e.steps[1])}</div>${e.safety?`<div class="warn">⚠️ ${esc(e.safety)}</div>`:""}
      <div class="muted" style="margin-top:6px">${esc(t.tapMore)} ${LANG==="ar"?"←":"→"}</div></div></div>`;}
